@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Environment files (keep the example only)
+.env*
+!.env.example
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+.playwright/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local tooling
+.freebuff/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
