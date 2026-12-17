@@ -50,7 +50,12 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:integration
       - run: npm run build
-      - run: npm audit --omit=dev --audit-level=high
+      # Advisory only: effect 3.20.0 is pinned inside @prisma/config 7.10.1 and
+      # has no fixed Prisma release (GHSA-7589-6fvf-x4pw). Owner accepted the risk
+      # on 2026-12-17. Keep the report visible; re-check at TASK-075.
+      - name: Dependency audit (advisory)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
 
   secrets:
     name: Secret scan

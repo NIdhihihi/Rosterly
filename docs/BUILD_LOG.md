@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-17 — Audit risk accepted, CI audit made advisory
+
+**Done**
+- Pushed Phase 1 to `main` as `c16e7bc` after formatting `tsconfig.json` (the pre-commit hook had blocked the earlier commit). Owner added branch protection on `main` (no force push, no delete).
+- Owner chose Option B for the 3 high advisories from `effect` 3.20.0 pinned inside `@prisma/config` 7.10.1 (GHSA-7589-6fvf-x4pw, no fixed Prisma release): accept the risk for now and keep the CI audit advisory. The `npm audit --omit=dev --audit-level=high` step now uses `continue-on-error: true`, so the report stays visible in the log but does not fail the job. Re-check at TASK-075.
+
+**Not done / not checked**
+- TASK-016 (preview deploy) is still open.
+- No nonce middleware yet for CSP.
+
+**Next unchecked task:** TASK-016 — deploy the skeleton to a preview URL, then Phase 2 starting at TASK-020.
+
 ## 2026-12-16 — Phase 1 tooling, env, logger, health endpoints, hooks, CI
 
 **Done**
