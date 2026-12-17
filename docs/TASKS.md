@@ -33,9 +33,9 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-017 [M]** Security headers in `next.config.ts` (HSTS, CSP, frame deny, nosniff, referrer, permissions, no `x-powered-by`); DB-backed rate limiter (`src/lib/rateLimiter.ts` + repository + `rate_limit_bucket` table; buckets and limits from `ARCHITECTURE.md` 7.6; disabled when `APP_ENV=test`); body size (100 KB) and batch/limit checks; CORS off. (SEC-01, SEC-04, TC-49)
 
 ## Phase 2 — Data model and seed
-- [ ] **TASK-020 [M]** Prisma schema and first migration for every table in `docs/ARCHITECTURE.md` section 4, with constraints and indexes (including `rate_limit_bucket`, nullable `audit_entry.roster_id`, checks for shifts, overrides, comp-off partial unique). (W1, TC-45)
-- [ ] **TASK-021 [M]** Repository layer per entity (only layer touching Prisma) incl. transaction helpers, advisory-lock helper for reset/generate.
-- [ ] **TASK-022 [M]** Seed runner and `seed/seed-dataset.ts` exactly per `docs/SEED_DATA_SPEC.md` (15 brands, 12 single-resource, 3 multi, 34 employees, 5 pods, 4 process types, 3 calendars, 4 overrides, 3 holidays, 10 leaves, 3 comp-offs, 2 unavailability, all 9 settings). Seed checks TC-31 written in this phase. (S1–S3, A1–A7)
+- [x] **TASK-020 [M]** Prisma schema and first migration for every table in `docs/ARCHITECTURE.md` section 4, with constraints and indexes (including `rate_limit_bucket`, nullable `audit_entry.roster_id`, checks for shifts, overrides, comp-off partial unique). (W1, TC-45)
+- [x] **TASK-021 [M]** Repository layer per entity (only layer touching Prisma) incl. transaction helpers, advisory-lock helper for reset/generate.
+- [x] **TASK-022 [M]** Seed runner and `seed/seed-dataset.ts` exactly per `docs/SEED_DATA_SPEC.md` (15 brands, 12 single-resource, 3 multi, 34 employees, 5 pods, 4 process types, 3 calendars, 4 overrides, 3 holidays, 10 leaves, 3 comp-offs, 2 unavailability, all 9 settings). Seed checks TC-31 written in this phase. (S1–S3, A1–A7)
 
 ## Phase 3 — Domain engine (pure, test-first)
 - [ ] **TASK-030 [M]** Domain types, enums, canonical sort helpers, message catalogue (`domain/messages.ts`) and `describeConflict`. (TC-14, TC-42)
