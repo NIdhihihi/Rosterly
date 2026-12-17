@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-17 — TASK-016 preview deploy and Neon database wiring
+
+**Done**
+- Wired Neon Postgres through `neon.ts` (project `young-hat-87970862`, org `org-shy-king-49977177`). Committed and pushed `@neon/config`, `@neon/env`, `.gitignore` and `neon.ts` as `56cc577`.
+- Created a separate Neon branch `preview` from `production`, with no expiration. Preview and production use different connection strings.
+- Created the Vercel project `rosterly-68sk` for `NIdhihihi/Rosterly` (`rosterly-68sk.vercel.app` production, `rosterly-68sk-preview.vercel.app` preview alias).
+- Set Vercel Preview env vars (`APP_ENV=preview`, `NEXT_PUBLIC_APP_URL=https://rosterly-68sk-preview.vercel.app`, preview `DATABASE_URL` and `DIRECT_DATABASE_URL`, `LOG_LEVEL=info`, `SEED_DATASET=seed-dataset`, `DEMO_RESET_ENABLED=false`) and Production env vars (`APP_ENV=production`, production Neon branch URLs, matching settings, no reset token).
+- Deployed the skeleton: production URL `https://rosterly-68sk.vercel.app`, preview URL `https://rosterly-68sk-preview.vercel.app`. Disabled Vercel Authentication on the project so preview URLs are public per ADR-016 (public previews, fictional seed data only).
+
+**Checks**
+- Local `npm run build` passed with Neon `.env.local`.
+- Vercel production and preview builds passed (Next.js 16.5.2).
+- `GET https://rosterly-68sk.vercel.app/api/health` returned 200 `{"status":"ok","components":{"database":"ok"}}`.
+- `GET https://rosterly-68sk-preview.vercel.app/api/health` returned 200 `{"status":"ok","components":{"database":"ok"}}`; `/api/health/live` returned 200 `{"status":"ok"}`. Both have `Cache-Control: no-store` and `x-request-id`.
+- First Vercel deployment is assigned to Production by Vercel; the preview deployment was then built from the same commit with Preview env vars.
+
+**Not done / not checked**
+- Database tables and migrations start at TASK-020; only the health check runs now.
+- GitHub-push auto-deploy did not trigger during setup; deployments were published with the Vercel CLI. Check the Vercel GitHub integration at TASK-080 before relying on push previews.
+- No nonce middleware yet for CSP; production and preview CSP still uses `'unsafe-inline'`.
+- A Vercel project named `rosterly` also exists and was not used.
+
+**Next unchecked task:** TASK-020 — Prisma schema and first migration. Start Phase 2 in a new session.
+
 ## 2026-12-17 — Audit risk accepted, CI audit made advisory
 
 **Done**

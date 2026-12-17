@@ -29,7 +29,7 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-013 [M]** Structured logger (`src/lib/logger.ts`) with request id (validated or generated), redaction and string caps; AppError + standard error mapper; `/api/health` and `/api/health/live`; `Cache-Control: no-store` and `x-request-id` helpers. (TC-29, SEC-05, SEC-09)
 - [x] **TASK-014 [M]** Pre-commit hooks (lint/format on staged files, gitleaks); Conventional Commits documented.
 - [x] **TASK-015 [M]** CI workflow per `docs/ARCHITECTURE.md` section 11 (least permissions, pinned actions, Postgres service container `app_test`). (TASK-094)
-- [ ] **TASK-016 [M]** Deploy the empty skeleton to a preview URL with a separate preview database to de-risk hosting early. Make sure `/api/health` works. (SUB1)
+- [x] **TASK-016 [M]** Deploy the empty skeleton to a preview URL with a separate preview database to de-risk hosting early. Make sure `/api/health` works. (SUB1)
 - [x] **TASK-017 [M]** Security headers in `next.config.ts` (HSTS, CSP, frame deny, nosniff, referrer, permissions, no `x-powered-by`); DB-backed rate limiter (`src/lib/rateLimiter.ts` + repository + `rate_limit_bucket` table; buckets and limits from `ARCHITECTURE.md` 7.6; disabled when `APP_ENV=test`); body size (100 KB) and batch/limit checks; CORS off. (SEC-01, SEC-04, TC-49)
 
 ## Phase 2 — Data model and seed
