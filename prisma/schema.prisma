@@ -1,0 +1,20 @@
+// Minimal schema for Phase 1 (rate limiter storage only).
+// TASK-020 adds every table from docs/ARCHITECTURE.md section 4.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model RateLimitBucket {
+  key         String
+  windowStart DateTime @map("window_start")
+  count       Int
+
+  @@id([key, windowStart])
+  @@map("rate_limit_bucket")
+}

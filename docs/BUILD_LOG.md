@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-16 — Phase 1 tooling, env, logger, health endpoints, hooks, CI
+
+**Done**
+- TASK-011: Next.js 16.5.2 (App Router) + React 19.3.1 + TypeScript 5.9.3 strict (`noUncheckedIndexedAccess`), Tailwind CSS v4, ESLint 9 flat config with `eslint-config-next` and per-folder `no-restricted-imports` layer rules, Prettier. Folder layout from `ARCHITECTURE.md` section 3 kept.
+- TASK-012: `src/lib/env.ts` validates every `.env.example` variable with Zod. Safe messages name the variable and never print values. Unit tests cover `LOG_LEVEL=debug` in production, reset token length, `_test` guard and `.env.example` sync (TC-30). Test bootstrap guard in `tests/setup/db.ts`.
+- TASK-013: `src/lib/logger.ts` (JSON logs, request id, redaction, 200-char cap), `src/lib/errors.ts` (`AppError`, standard error mapper), `src/lib/http.ts` (no-store, `x-request-id`, 100 KB JSON body limit), `/api/health/live` and `/api/health` through `HealthService` + `healthRepository`. Tests for SEC-05, TC-29 helpers and health routes.
+- TASK-014: `.githooks/pre-commit` (Prettier check, ESLint and gitleaks if installed) and `.githooks/commit-msg` (Conventional Commits, 72-char first line). Local clone enables with `git config core.hooksPath .githooks`. No new dependency added.
+- TASK-015: `.github/workflows/ci.yml` (least permissions, Postgres 16 service `app_test`, generate → lint → typecheck → unit → integration → build → audit, separate gitleaks job) and `.github/dependabot.yml`. E2E job is added later with the first Playwright tests (TASK-071).
+- TASK-017: security headers and CSP in `next.config.ts` (`poweredByHeader: false`, HSTS, nosniff, frame deny, referrer, permissions); DB-backed fixed-window rate limiter (`src/lib/rateLimiter.ts`, `src/repositories/rateLimitRepository.ts`) with heavy/mutate/read/reset buckets, reset cooldown, hashed keys, fail-open and `APP_ENV=test` bypass. Tests for SEC-04/TC-49.
+- Prisma 7.10.1 with `@prisma/adapter-pg` set up early for the health check and rate limiter; schema holds only `rate_limit_bucket` until TASK-020. Generated client is in ignored `src/generated/`.
+
+**Checks**
+- `npm run lint` passed (also checked that a `zod` import in `src/domain` fails the layer rule).
+- `npm run typecheck` passed.
+- `npm run test:unit` passed: 4 files, 26 tests.
+- `npm run test:integration` passed: 1 file, 2 tests (no database needed yet).
+- `npm run build` passed (Next 16.5.2); it changed `tsconfig.json` `jsx` to `react-jsx` as required by Next.
+- `npm audit --omit=dev --audit-level=high` still reports 3 high advisories from `effect` 3.20.0, pinned inside `@prisma/config` (Prisma tooling). No fixed Prisma release exists yet. The CI audit step will fail until upstream ships a fix or the owner approves an override.
+- `gitleaks` is not installed on this machine, so the local pre-commit secret scan was skipped; CI runs it.
+
+**Not done / not checked**
+- TASK-016 (deploy skeleton) is blocked: the work is not committed or pushed (owner instruction) and no Vercel/database credentials are set.
+- CSP uses `'unsafe-inline'` for scripts and styles because Next.js App Router injects inline scripts; a nonce middleware is still needed before submission.
+- The scaffold page was not viewed in a browser.
+- Nothing was committed (owner instruction).
+
+**Next unchecked task:** TASK-016 — deploy the skeleton to a preview URL (needs owner push and hosting setup), then Phase 2 starting at TASK-020.
+
 ## 2026-12-16 — Phase 0 close and repository setup
 
 **Deadline decided:** Thursday 17 Dec 2026, 23:59 IST. No HR confirmation (A-13 updated). The submission email must go out before this time.

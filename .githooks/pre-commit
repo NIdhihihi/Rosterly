@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pre-commit hook: format and lint staged files, then scan for secrets.
+# Enable once per clone with: git config core.hooksPath .githooks
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -n "$staged" ]; then
+  echo "$staged" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs|json|css|md|yml|yaml)$' | while IFS= read -r file; do
+    [ -f "$file" ] || continue
+    npx prettier --check "$file"
+  done
+
+  echo "$staged" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$' | while IFS= read -r file; do
+    [ -f "$file" ] || continue
+    npx eslint "$file"
+  done
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact
+else
+  echo "gitleaks not installed; skipping secret scan (CI still scans full history)."
+fi

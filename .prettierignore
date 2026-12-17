@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+dist
+build
+coverage
+playwright-report
+test-results
+package-lock.json
+src/generated
+next-env.d.ts
+.freebuff
+
+# Docs keep their hand-written formatting
+docs/
+README.md
+RULES.md
+AGENTS.md
