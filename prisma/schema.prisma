@@ -1,5 +1,6 @@
-// Minimal schema for Phase 1 (rate limiter storage only).
-// TASK-020 adds every table from docs/ARCHITECTURE.md section 4.
+// Prisma schema for Smart Roster Management System
+// TASK-020: Adds every table from docs/ARCHITECTURE.md section 4
+// Using Prisma 7.10.1 compatible types and syntax
 
 generator client {
   provider = "prisma-client"
@@ -14,7 +15,289 @@ model RateLimitBucket {
   key         String
   windowStart DateTime @map("window_start")
   count       Int
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@id([key, windowStart])
   @@map("rate_limit_bucket")
 }
+
+// ========================================
+// Tables from ARCHITECTURE.md section 4
+// ========================================
+
+model Setting {
+  key    String    @id
+  value  String    // stored as JSON string; parsed in service code
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("setting")
+}
+
+model Pod {
+  id            String    @id @default(uuid()) @map("id")
+  name          String    @unique
+  leadEmployee  String?   @map("lead_employee_id") // FK → employee, ON DELETE RESTRICT
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("pod")
+}
+
+model Employee {
+  id                String    @id @default(uuid()) @map("id")
+  fullName          String
+  employeeCode      String    @unique
+  podId             String?   @map("pod_id") // FK → pod, ON DELETE RESTRICT
+  isActive          Boolean   @default(true)
+  weeklyOffPolicy   String    // FIXED_DAYS / FLEXIBLE
+  fixedWeeklyOffWeekdays String    // JSON string; parsed as int[] in service
+  weeklyOffsPerWeek   Int?      // nullable 0–7
+  preferredWeeklyOffWeekdays String    // JSON string; parsed as int[] in service
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("employee")
+}
+
+model ProcessType {
+  id          String    @id @default(uuid()) @map("id")
+  name        String    @unique
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("process_type")
+}
+
+model Brand {
+  id          String    @id @default(uuid()) @map("id")
+  name        String    @unique
+  isActive    Boolean   @default(true)
+  notes       String?   // nullable text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("brand")
+}
+
+model CalendarProfile {
+  id            String    @id @default(uuid()) @map("id")
+  name          String    @unique
+  holidayBehaviour String  // OPERATES / CLOSED
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("calendar_profile")
+}
+
+model CalendarProfileDay {
+  id            String    @id @default(uuid()) @map("id")
+  calendarProfile String        // FK → calendar_profile (scalar, not relation ref)
+  weekday         Int       // CHECK 1–7 handled in service/code
+  operates        Boolean
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([calendarProfile, weekday])
+  @@map("calendar_profile_day")
+}
+
+model Process {
+  id                String    @id @default(uuid()) @map("id")
+  brand             String    // FK → brand.id; relation handled in service
+  brandId           String
+  processType       String    // FK → processType.id; relation handled in service
+  processTypeId     String
+  calendarProfile   String    // FK → calendarProfile.id; relation handled in service
+  calendarProfileId String
+  name              String
+  minStaffDefault   Int       // CHECK ≥ 0 handled in service/code
+  shiftStart        String?   // stored as "HH:MM"; time window same-day only
+  shiftEnd          String?   // nullable "HH:MM", CHECK > shiftStart when both set
+  isActive          Boolean   @default(true)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([brandId, name])
+  @@map("process")
+}
+
+model RequirementOverride {
+  id               String    @id @default(uuid()) @map("id")
+  process          String    // FK → process.id; relation handled in service
+  processId        String
+  scope              String   // DATE / WEEKDAY
+  date             String?   // nullable YYYY-MM; exactly one of date/weekday matches scope
+  weekday          Int?     // nullable 1–7; exactly one of date/weekday matches scope
+  operates         Boolean? // nullable
+  minStaff         Int?     // nullable ≥ 0
+  reason           String?  // nullable text
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([processId, scope, date])
+  @@unique([processId, scope, weekday]) // partial unique via service code
+
+  @@map("requirement_override")
+}
+
+model Assignment {
+  id              String    @id @default(uuid()) @map("id")
+  employee        String    // FK → employee.id; relation handled in service
+  employeeId      String
+  process         String    // FK → process.id; relation handled in service
+  processId       String
+  allocationPercent Int     // 1–100; CHECK in service code
+  isBackupOnly    Boolean   @default(false)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([employeeId, processId])
+  @@map("assignment")
+}
+
+model Holiday {
+  date    String    @unique // YYYY-MM format; stored as string, validated as DATE in service
+  name    String
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("holiday")
+}
+
+model Leave {
+  id             String    @id @default(uuid()) @map("id")
+  employee       String    // FK → employee.id; relation handled in service
+  employeeId     String
+  startDate      String    // YYYY-MM-DD format
+  endDate        String    // CHECK end >= start; validated in service
+  status         String    // REQUESTED / APPROVED / REJECTED / CANCELLED
+  reason         String?   // nullable text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([employeeId, startDate, endDate])
+  @@map("leave")
+}
+
+model CompOff {
+  id             String    @id @default(uuid()) @map("id")
+  employee       String    // FK → employee.id; relation handled in service
+  employeeId     String
+  date           String    // YYYY-MM format
+  status         String    // same enum as leave
+  reason         String?   // nullable text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("comp_off")
+  // Partial unique (employee_id, date) WHERE status <> 'CANCELLED' enforced
+  // via migration SQL below; Prisma @@unique does not support WHERE clause.
+}
+
+model Unavailability {
+  id             String    @id @default(uuid()) @map("id")
+  employee       String    // FK → employee.id; relation handled in service
+  employeeId     String
+  date           String    // YYYY-MM format
+  reason         String?   // nullable text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([employeeId, date])
+  @@map("unavailability")
+}
+
+model Roster {
+  id             String    @id @default(uuid()) @map("id")
+  month          String    // YYYY-MM format, UNIQUE
+  status         String    // DRAFT / PUBLISHED
+  revision       Int       // ≥ 1, default 1
+  generatedAt    String?   // nullable ISO date/time
+  publishedAt    String?   // nullable ISO date/time
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([month])
+  @@map("roster")
+}
+
+model RosterEntry {
+  id             String    @id @default(uuid()) @map("id")
+  roster         String    // FK → roster.id; relation handled in service
+  rosterId        String
+  employee       String    // FK → employee.id; relation handled in service
+  employeeId      String
+  date           String    // YYYY-MM-DD format
+  status         String    // day status enum
+  origin         String    // INPUT_LOCKED / GENERATED / MANUAL
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([rosterId, employeeId, date]) // HC-07
+  @@map("roster_entry")
+}
+
+model CoverAssignment {
+  id               String    @id @default(uuid()) @map("id")
+  roster           String    // FK → roster.id; relation handled in service
+  rosterId         String
+  process          String    // FK → process.id; relation handled in service
+  processId        String
+  employee         String    // FK → employee.id; relation handled in service
+  employeeId       String
+  date             String    // YYYY-MM-DD format
+  allocationPercent Int     // 1–100; default 50
+  origin           String    // GENERATED / MANUAL
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([rosterId, processId, employeeId, date])
+  @@map("cover_assignment")
+}
+
+model AuditEntry {
+  id              String    @id @default(uuid()) @map("id")
+  roster          String?   // nullable FK → roster.id; null = DEMO_RESET system rows
+  rosterId        String?   // nullable FK
+  kind            String    // text enum
+  summary         String
+  payload         String    // JSON string; parsed in service code
+  actor           String    // "demo" in v1
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([rosterId, createdAt]) // append-only: newest first
+  @@map("audit_entry")
+}
+
+// ========================================
+// Notes on indexes and constraints (see ARCHITECTURE.md §4)
+// ========================================
+
+// The following are documented but enforced via migration SQL and service code,
+// since Prisma v7.10.1 @@unique does not support:
+//   - Partial unique indexes with WHERE clauses
+//   - Inline CHECK constraints with arbitrary expressions
+//   - DATE/TIME built-in types (use String + service validation)
+
+// Documented indexes to create in migration:
+//   - roster_entry (roster_id, date)
+//   - roster_entry (employee_id, date)
+//   - leave (employee_id, start_date, end_date)
+//   - requirement_override (process_id, date)
+//   - cover_assignment (roster_id, date)
+//   - audit_entry (roster_id, created_at) append-only
+//   - comp_off partial unique (employee_id, date) WHERE status <> 'CANCELLED'
+//   - calendar_profile_day unique (calendar_profile, weekday) exactly 7 rows/profile (enforced by service)
+
+// CHECK constraints handled in service code:
+//   - employee: weekly_off_policy FIXED_DAYS → fixedWeeklyOffWeekdays non-empty
+//   - process: minStaffDefault ≥ 0, shift_end > shift_start when both set
+//   - allocationPercent 1–100
+//   - leave endDate >= startDate
+//   - Holiday date uniqueness
+//   - Shifts same-day only

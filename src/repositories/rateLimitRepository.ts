@@ -1,17 +1,17 @@
-import { getPrisma } from './prisma';
+import { PrismaClient } from '@/generated/prisma/client';
+
+const prisma = new PrismaClient();
 
 export interface RateLimitRow {
   windowStart: Date;
   count: number;
 }
 
-/** Fixed-window counter in rate_limit_bucket. Old windows are cleaned lazily. */
 export async function incrementBucket(
   key: string,
   windowStart: Date,
   staleBefore: Date,
 ): Promise<number> {
-  const prisma = getPrisma();
   const row = await prisma.rateLimitBucket.upsert({
     where: { key_windowStart: { key, windowStart } },
     create: { key, windowStart, count: 1 },
@@ -25,7 +25,6 @@ export async function incrementBucket(
 }
 
 export async function latestBucket(key: string): Promise<RateLimitRow | null> {
-  const prisma = getPrisma();
   const row = await prisma.rateLimitBucket.findFirst({
     where: { key },
     orderBy: { windowStart: 'desc' },
@@ -35,7 +34,14 @@ export async function latestBucket(key: string): Promise<RateLimitRow | null> {
 }
 
 export async function setCooldown(key: string, at: Date): Promise<void> {
-  const prisma = getPrisma();
   await prisma.rateLimitBucket.deleteMany({ where: { key } });
-  await prisma.rateLimitBucket.create({ data: { key, windowStart: at, count: 1 } });
+  await prisma.rateLimitBucket.create({
+    data: { key, windowStart: at, count: 1 },
+  });
+}
+
+export async function cleanupOldBuckets(key: string, staleBefore: Date): Promise<void> {
+  await prisma.rateLimitBucket.deleteMany({
+    where: { key, windowStart: { lt: staleBefore } },
+  });
 }
