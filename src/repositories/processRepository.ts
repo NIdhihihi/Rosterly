@@ -1,35 +1,39 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface ProcessCreateData {
+  brand: string;
+  brandId: string;
+  processType: string;
+  processTypeId: string;
+  calendarProfile: string;
+  calendarProfileId: string;
+  name: string;
+  minStaffDefault: number;
+  shiftStart?: string | null;
+  shiftEnd?: string | null;
+  isActive?: boolean;
+}
 
 export async function findProcessById(id: string) {
-  return prisma.process.findUnique({ where: { id } });
+  return getPrisma().process.findUnique({ where: { id } });
 }
 
 export async function findProcessByBrandAndName(brandId: string, name: string) {
-  return prisma.process.findUnique({ where: { brandId, name } });
+  return getPrisma().process.findUnique({ where: { brandId_name: { brandId, name } } });
 }
 
 export async function findAllProcesses() {
-  return prisma.process.findMany({ where: { isActive: true } });
+  return getPrisma().process.findMany({ where: { isActive: true } });
 }
 
-export async function createProcess(data: {
-  name: string;
-  brandId: string;
-  isActive: boolean;
-  allocationPercent?: number;
-}) {
-  return prisma.process.create({ data });
+export async function createProcess(data: ProcessCreateData) {
+  return getPrisma().process.create({ data });
 }
 
-export async function updateProcess(
-  id: string,
-  data: { name: string; brandId: string; isActive: boolean; allocationPercent?: number },
-) {
-  return prisma.process.update({ where: { id }, data });
+export async function updateProcess(id: string, data: Partial<ProcessCreateData>) {
+  return getPrisma().process.update({ where: { id }, data });
 }
 
 export async function deleteProcess(id: string) {
-  return prisma.process.delete({ where: { id } });
+  return getPrisma().process.delete({ where: { id } });
 }

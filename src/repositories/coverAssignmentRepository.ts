@@ -1,35 +1,37 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface CoverAssignmentCreateData {
+  roster: string;
+  rosterId: string;
+  process: string;
+  processId: string;
+  employee: string;
+  employeeId: string;
+  date: string;
+  allocationPercent: number;
+  origin: string;
+}
 
 export async function findCoverAssignmentById(id: string) {
-  return prisma.coverAssignment.findUnique({ where: { id } });
+  return getPrisma().coverAssignment.findUnique({ where: { id } });
 }
 
 export async function findCoverAssignmentsByRosterId(rosterId: string) {
-  return prisma.coverAssignment.findMany({ where: { rosterId } });
+  return getPrisma().coverAssignment.findMany({ where: { rosterId } });
 }
 
 export async function findCoverAssignmentsByProcessId(processId: string) {
-  return prisma.coverAssignment.findMany({ where: { processId } });
+  return getPrisma().coverAssignment.findMany({ where: { processId } });
 }
 
-export async function createCoverAssignment(data: {
-  rosterId: string;
-  processId: string;
-  employeeId: string;
-  date: string;
-}) {
-  return prisma.coverAssignment.create({ data });
+export async function createCoverAssignment(data: CoverAssignmentCreateData) {
+  return getPrisma().coverAssignment.create({ data });
 }
 
-export async function updateCoverAssignment(
-  id: string,
-  data: { rosterId: string; processId: string; employeeId: string; date: string },
-) {
-  return prisma.coverAssignment.update({ where: { id }, data });
+export async function updateCoverAssignment(id: string, data: Partial<CoverAssignmentCreateData>) {
+  return getPrisma().coverAssignment.update({ where: { id }, data });
 }
 
 export async function deleteCoverAssignment(id: string) {
-  return prisma.coverAssignment.delete({ where: { id } });
+  return getPrisma().coverAssignment.delete({ where: { id } });
 }

@@ -1,27 +1,30 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface ProcessTypeCreateData {
+  name: string;
+  isActive?: boolean;
+}
 
 export async function findProcessTypeByName(name: string) {
-  return prisma.processType.findUnique({ where: { name } });
+  return getPrisma().processType.findUnique({ where: { name } });
 }
 
 export async function findProcessTypeById(id: string) {
-  return prisma.processType.findUnique({ where: { id } });
+  return getPrisma().processType.findUnique({ where: { id } });
 }
 
 export async function findAllProcessTypes() {
-  return prisma.processType.findMany({ where: { isActive: true } });
+  return getPrisma().processType.findMany({ where: { isActive: true } });
 }
 
-export async function createProcessType(data: { name: string; isActive: boolean }) {
-  return prisma.processType.create({ data });
+export async function createProcessType(data: ProcessTypeCreateData) {
+  return getPrisma().processType.create({ data });
 }
 
-export async function updateProcessType(id: string, data: { name: string; isActive: boolean }) {
-  return prisma.processType.update({ where: { id }, data });
+export async function updateProcessType(id: string, data: Partial<ProcessTypeCreateData>) {
+  return getPrisma().processType.update({ where: { id }, data });
 }
 
 export async function deleteProcessType(id: string) {
-  return prisma.processType.delete({ where: { id } });
+  return getPrisma().processType.delete({ where: { id } });
 }

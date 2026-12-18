@@ -1,42 +1,35 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface RequirementOverrideCreateData {
+  process: string;
+  processId: string;
+  scope: string;
+  date?: string | null;
+  weekday?: number | null;
+  operates?: boolean | null;
+  minStaff?: number | null;
+  reason?: string | null;
+}
 
 export async function findRequirementOverrideById(id: string) {
-  return prisma.requirementOverride.findUnique({ where: { id } });
+  return getPrisma().requirementOverride.findUnique({ where: { id } });
 }
 
 export async function findRequirementOverridesByProcessId(processId: string) {
-  return prisma.requirementOverride.findMany({ where: { processId } });
+  return getPrisma().requirementOverride.findMany({ where: { processId } });
 }
 
-export async function createRequirementOverride(data: {
-  process: string;
-  scope: string;
-  weekday?: number;
-  date?: string;
-  operates?: boolean;
-  minStaff?: number;
-  reason: string;
-}) {
-  return prisma.requirementOverride.create({ data });
+export async function createRequirementOverride(data: RequirementOverrideCreateData) {
+  return getPrisma().requirementOverride.create({ data });
 }
 
 export async function updateRequirementOverride(
   id: string,
-  data: {
-    process: string;
-    scope: string;
-    weekday?: number;
-    date?: string;
-    operates?: boolean;
-    minStaff?: number;
-    reason: string;
-  },
+  data: Partial<RequirementOverrideCreateData>,
 ) {
-  return prisma.requirementOverride.update({ where: { id }, data });
+  return getPrisma().requirementOverride.update({ where: { id }, data });
 }
 
 export async function deleteRequirementOverride(id: string) {
-  return prisma.requirementOverride.delete({ where: { id } });
+  return getPrisma().requirementOverride.delete({ where: { id } });
 }

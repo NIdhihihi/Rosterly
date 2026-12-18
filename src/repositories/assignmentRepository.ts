@@ -1,35 +1,34 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface AssignmentCreateData {
+  employee: string;
+  employeeId: string;
+  process: string;
+  processId: string;
+  allocationPercent: number;
+  isBackupOnly?: boolean;
+}
 
 export async function findAssignmentById(id: string) {
-  return prisma.assignment.findUnique({ where: { id } });
+  return getPrisma().assignment.findUnique({ where: { id } });
 }
 
 export async function findAssignmentsByEmployeeId(employeeId: string) {
-  return prisma.assignment.findMany({ where: { employeeId } });
+  return getPrisma().assignment.findMany({ where: { employeeId } });
 }
 
 export async function findAssignmentsByProcessId(processId: string) {
-  return prisma.assignment.findMany({ where: { processId } });
+  return getPrisma().assignment.findMany({ where: { processId } });
 }
 
-export async function createAssignment(data: {
-  employeeId: string;
-  processId: string;
-  allocationPercent: number;
-  isBackupOnly: boolean;
-}) {
-  return prisma.assignment.create({ data });
+export async function createAssignment(data: AssignmentCreateData) {
+  return getPrisma().assignment.create({ data });
 }
 
-export async function updateAssignment(
-  id: string,
-  data: { employeeId: string; processId: string; allocationPercent: number; isBackupOnly: boolean },
-) {
-  return prisma.assignment.update({ where: { id }, data });
+export async function updateAssignment(id: string, data: Partial<AssignmentCreateData>) {
+  return getPrisma().assignment.update({ where: { id }, data });
 }
 
 export async function deleteAssignment(id: string) {
-  return prisma.assignment.delete({ where: { id } });
+  return getPrisma().assignment.delete({ where: { id } });
 }

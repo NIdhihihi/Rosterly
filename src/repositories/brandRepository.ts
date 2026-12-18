@@ -1,30 +1,31 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface BrandCreateData {
+  name: string;
+  isActive?: boolean;
+  notes?: string | null;
+}
 
 export async function findBrandByName(name: string) {
-  return prisma.brand.findUnique({ where: { name } });
+  return getPrisma().brand.findUnique({ where: { name } });
 }
 
 export async function findBrandById(id: string) {
-  return prisma.brand.findUnique({ where: { id } });
+  return getPrisma().brand.findUnique({ where: { id } });
 }
 
 export async function findAllBrands() {
-  return prisma.brand.findMany({ where: { isActive: true } });
+  return getPrisma().brand.findMany({ where: { isActive: true } });
 }
 
-export async function createBrand(data: { name: string; isActive: boolean; notes?: string }) {
-  return prisma.brand.create({ data });
+export async function createBrand(data: BrandCreateData) {
+  return getPrisma().brand.create({ data });
 }
 
-export async function updateBrand(
-  id: string,
-  data: { name: string; isActive: boolean; notes?: string },
-) {
-  return prisma.brand.update({ where: { id }, data });
+export async function updateBrand(id: string, data: Partial<BrandCreateData>) {
+  return getPrisma().brand.update({ where: { id }, data });
 }
 
 export async function deleteBrand(id: string) {
-  return prisma.brand.delete({ where: { id } });
+  return getPrisma().brand.delete({ where: { id } });
 }

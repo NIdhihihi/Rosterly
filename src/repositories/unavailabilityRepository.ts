@@ -1,30 +1,28 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
+export interface UnavailabilityCreateData {
+  employee: string;
+  employeeId: string;
+  date: string;
+  reason?: string | null;
+}
 
 export async function findUnavailabilityById(id: string) {
-  return prisma.unavailability.findUnique({ where: { id } });
+  return getPrisma().unavailability.findUnique({ where: { id } });
 }
 
 export async function findUnavailabilitiesByEmployeeId(employeeId: string) {
-  return prisma.unavailability.findMany({ where: { employeeId } });
+  return getPrisma().unavailability.findMany({ where: { employeeId } });
 }
 
-export async function createUnavailability(data: {
-  employeeId: string;
-  date: string;
-  reason: string;
-}) {
-  return prisma.unavailability.create({ data });
+export async function createUnavailability(data: UnavailabilityCreateData) {
+  return getPrisma().unavailability.create({ data });
 }
 
-export async function updateUnavailability(
-  id: string,
-  data: { employeeId: string; date: string; reason: string },
-) {
-  return prisma.unavailability.update({ where: { id }, data });
+export async function updateUnavailability(id: string, data: Partial<UnavailabilityCreateData>) {
+  return getPrisma().unavailability.update({ where: { id }, data });
 }
 
 export async function deleteUnavailability(id: string) {
-  return prisma.unavailability.delete({ where: { id } });
+  return getPrisma().unavailability.delete({ where: { id } });
 }

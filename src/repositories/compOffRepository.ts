@@ -1,31 +1,29 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { getPrisma } from './prisma';
 
-const prisma = new PrismaClient();
-
-export async function findCompOffById(id: string) {
-  return prisma.compOff.findUnique({ where: { id } });
-}
-
-export async function findCompOffsByEmployeeId(employeeId: string) {
-  return prisma.compOff.findMany({ where: { employeeId } });
-}
-
-export async function createCompOff(data: {
+export interface CompOffCreateData {
+  employee: string;
   employeeId: string;
   date: string;
   status: string;
-  reason: string;
-}) {
-  return prisma.compOff.create({ data });
+  reason?: string | null;
 }
 
-export async function updateCompOff(
-  id: string,
-  data: { employeeId: string; date: string; status: string; reason: string },
-) {
-  return prisma.compOff.update({ where: { id }, data });
+export async function findCompOffById(id: string) {
+  return getPrisma().compOff.findUnique({ where: { id } });
+}
+
+export async function findCompOffsByEmployeeId(employeeId: string) {
+  return getPrisma().compOff.findMany({ where: { employeeId } });
+}
+
+export async function createCompOff(data: CompOffCreateData) {
+  return getPrisma().compOff.create({ data });
+}
+
+export async function updateCompOff(id: string, data: Partial<CompOffCreateData>) {
+  return getPrisma().compOff.update({ where: { id }, data });
 }
 
 export async function deleteCompOff(id: string) {
-  return prisma.compOff.delete({ where: { id } });
+  return getPrisma().compOff.delete({ where: { id } });
 }
