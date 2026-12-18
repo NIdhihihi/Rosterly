@@ -2,7 +2,7 @@
 
 > Owns: threat model, accepted risks, security controls and the pre-submission security checklist.
 > Scope: the deployed demo (public URL, no login, fictional seed data), the repository and the deployment pipeline.
-> Status: design finalized before coding. Section 9 is the checklist for TASK-074.
+> Status: design finalised. Phase 1 controls are implemented (headers, env guard, logger, rate limiter, health endpoints). API-level controls follow in Phase 4. Section 9 is the checklist for TASK-074.
 
 ---
 

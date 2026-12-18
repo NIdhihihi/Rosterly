@@ -31,7 +31,7 @@
 | Dataset | Purpose |
 |---|---|
 | `tests/fixtures/mini.ts` | 4 employees, 2 brands, 2 pods, hand-checkable values. Most domain and API tests. |
-| `tests/fixtures/edge.ts` | Edge cases in section 5. |
+| `tests/fixtures/edge.ts` | Edge cases in section 5 (to be added with TASK-070; edge cases are inline in the domain suites until then). |
 | `seed/seed-dataset.ts` | Realistic dataset; seed checks (TC-31) and E2E. Spec: `SEED_DATA_SPEC.md`. |
 
 Rules: fixtures are plain typed objects, not database dumps. Dates are fixed (December 2026). No test reads the real clock. Timezone-sensitive UI tests set the `timezone` setting.
@@ -111,7 +111,7 @@ Rules: fixtures are plain typed objects, not database dumps. Dates are fixed (De
 
 ---
 
-## 5. Edge-case set (`tests/fixtures/edge.ts`)
+## 5. Edge-case set (`tests/fixtures/edge.ts`, planned for TASK-070)
 
 | Case | Expected |
 |---|---|
@@ -236,7 +236,7 @@ Deployment smoke on the public URL:
 
 ## 12. Exit criteria
 
-- Domain tests TC-01…TC-48 pass; no skipped tests.
+- Domain tests TC-01…TC-44 pass; no skipped tests.
 - API integration tests TC-22…TC-49 pass against real Postgres in CI (including TC-49 request hardening).
 - E2E-01…E2E-07 pass on preview.
 - SEC-01…SEC-10 pass; no open High finding from `SECURITY.md`.

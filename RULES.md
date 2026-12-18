@@ -132,5 +132,5 @@ A task is done only when all of these are true:
 ## 15. Time and deadline discipline
 
 - The deadline is **Thursday 17 Dec 2026, 23:59 IST** for the complete, deployed app and the submission package (decided by the owner, `ASSUMPTIONS.md` A-13). Deploy early (TASK-016) and keep the public URL working every day.
-- Deploy early (TASK-016) and keep the public URL working every day after that.
+- Keep the public URL working every day after the first deploy.
 - Prefer a smaller correct feature over a larger untested one.

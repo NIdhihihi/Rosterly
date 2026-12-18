@@ -179,7 +179,7 @@ Severities: `ERROR` (blocks publish unless it is a rollup), `WARNING` (shown, do
 
 **Publish gate (A-02/C-02):** publishing is blocked while any **non-rollup** `ERROR` conflict exists. `CROSS_BRAND_GAP` is always accompanied by the underlying shortfall conflicts, is excluded from severity counts, and never blocks on its own. WARNING and INFO never block.
 
-**Shortfall causes.** `NO_COVERAGE`, `BELOW_MINIMUM` and `CROSS_BRAND_GAP` carry a `causes` list. Each cause is `{ type, employeeId? }` where `type` is one of `WEEKLY_OFF`, `LEAVE`, `COMP_OFF`, `UNAVAILABLE`, `NOT_ASSIGNED` (plus the affected employee for the status types; `NOT_ASSIGNED` has no employee). This explains weekly-off-versus-coverage and leave-versus-coverage clashes (D3).
+**Shortfall causes.** `NO_COVERAGE`, `BELOW_MINIMUM` and `CROSS_BRAND_GAP` carry a `causes` list. Each cause is `{ type, employeeId? }` where `type` is one of `WEEKLY_OFF`, `LEAVE`, `COMP_OFF`, `UNAVAILABLE`, `NON_OPERATING`, `NOT_ASSIGNED` (plus the affected employee for the status types; `NOT_ASSIGNED` has no employee). This explains weekly-off-versus-coverage and leave-versus-coverage clashes (D3).
 - `NOT_ASSIGNED` deficit = `max(0, required − number of active regular employees assigned to the process)`.
 - If absences do not contribute (every assigned regular employee is WORKING) and the deficit is > 0, emit only `INFEASIBLE_REQUIREMENT` for that process-date; do **not** also emit `NO_COVERAGE`/`BELOW_MINIMUM`.
 - If absences also contribute (at least one assigned regular employee is not WORKING), emit the shortfall conflict (`NO_COVERAGE` if `available = 0`, else `BELOW_MINIMUM`) with every cause, and also emit `INFEASIBLE_REQUIREMENT` if the deficit > 0.
@@ -336,7 +336,7 @@ For each ERROR conflict, `suggest(conflict, roster, config)` returns up to `sugg
 - pass HC-05 using `defaultCoverAllocationPercent` for the cover (sum of overlapping obligations + default allocation ≤ 100). For backup-only employees with no obligations this always passes;
 - are active, and the process is active and operating on the date with required staff > 0.
 
-**Ranking (deterministic):** fewest resulting non-rollup ERRORs → SC-03 (same pod as the conflict's pod first, then same brand as the process's brand) → SC-02 (lightest cover load for that employee in that week segment) → SC-04 (fewest changed entries) → employee code → id. For `SHIFT_WEEKLY_OFF`, use the same ranking with the moved employee as the subject and the new date position before the employee code.
+**Ranking (deterministic):** fewest resulting non-rollup ERRORs → SC-03 (same pod as the conflict's pod first, then same brand as the process's brand) → SC-02 (lightest cover load for that employee in that week segment) → SC-04 (fewest changed entries) → employee code → id. For `SHIFT_WEEKLY_OFF`, rank by fewest resulting non-rollup ERRORs → moved employee code → employee id.
 
 For `ADD_ASSIGNMENT`: same candidate pool and HC-05 check; creates a regular assignment (`isBackupOnly = false`) with `allocationPercent = defaultCoverAllocationPercent`. Candidate ordering as for `BACKUP_COVER`; for `UNSTAFFED_PROCESS` the date scope is the first date of the month used for the check, and the descriptor adds the assignment (valid for the whole month).
 
@@ -344,7 +344,7 @@ Each suggestion contains a ready-to-submit request descriptor:
 ```
 { type, summaryKey, summaryParams, request: { method, path, body } }
 ```
-Applying a suggestion means sending that request through the normal API; normal validation applies. `MANUAL_ESCALATION` has `request: null` and a `summaryKey` explaining the decision needed.
+Applying a suggestion means sending that request through the normal API; normal validation applies. `MANUAL_ESCALATION` has `request: null`, no `delta`, and a `summaryKey` explaining the decision needed.
 
 ---
 

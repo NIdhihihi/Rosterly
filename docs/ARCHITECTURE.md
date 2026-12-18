@@ -81,13 +81,13 @@ Rules:
 
 ## 4. Data model
 
-All tables have `id` (UUID string), `created_at`, `updated_at` (timestamptz). Dates are calendar `DATE` columns (`@db.Date`, no time zone). Times are `TIME` columns, same-day only (check below).
+All tables carry string ids and `created_at`/`updated_at` timestamps (`TIMESTAMP(3)`, UTC, default now), except `setting` (key is the primary key), `holiday` (date is the primary key) and `rate_limit_bucket` (composite key). Implemented schema notes (2026-12-18): ids are `TEXT` (seed uses readable ids such as `brand-novaskin`; new rows use UUID strings); dates are ISO `YYYY-MM-DD` or `YYYY-MM` `TEXT`; shift times are `HH:MM` `TEXT`; `setting.value`, `audit_entry.payload` and the weekday arrays on `employee` are JSON stored as `TEXT` and parsed at the service layer. `calendar_profile_day` has its own `id` primary key (added in migration `20261218090000_phase2_constraints`). Some tables also carry text mirror columns (for example `process.brand` next to `process.brandId`) because the Prisma schema has no relation objects; services must write the same id to both columns and the foreign keys constrain the `*Id` columns. The migrations add 20 primary keys, 18 foreign keys, 21 CHECK constraints and the indexes listed below; the fixed-weekday non-empty rule for `FIXED_DAYS` employees is enforced by the service, not a database CHECK.
 
 **No soft delete (A-10, ADR-012).** Retirement uses `is_active = false` on `pod`, `employee`, `brand`, `process_type` and `process`. Calendar profiles have no `is_active`; they can be hard-deleted only when unreferenced. Hard delete is allowed only when no row references the record; the database FK (`ON DELETE RESTRICT`) rejects it and the service returns 409 `CONFLICT` with a message to deactivate instead. The engine considers only active records.
 
 | Table | Key fields | Constraints / notes |
 |---|---|---|
-| `setting` | `key` (text), `value` (jsonb) | `key` primary key; the 9 keys in `DOMAIN_RULES.md` section 14; values validated against a per-key Zod schema on read/write |
+| `setting` | `key` (text), `value` (text, JSON) | `key` primary key; the 9 keys in `DOMAIN_RULES.md` section 14; values validated against a per-key Zod schema on read/write |
 | `pod` | `name`, `lead_employee_id` (nullable FK → employee, ON DELETE RESTRICT), `is_active` | `name` unique |
 | `employee` | `full_name`, `employee_code`, `pod_id` (FK), `is_active`, `weekly_off_policy` (`FIXED_DAYS`/`FLEXIBLE`), `fixed_weekly_off_weekdays` (int[]), `weekly_offs_per_week` (int, nullable), `preferred_weekly_off_weekdays` (int[]) | `employee_code` unique; weekdays CHECK 1–7; CHECK fixed weekdays non-empty when policy is `FIXED_DAYS`; `weekly_offs_per_week` CHECK 0–7 |
 | `process_type` | `name`, `is_active` | `name` unique |
@@ -104,7 +104,7 @@ All tables have `id` (UUID string), `created_at`, `updated_at` (timestamptz). Da
 | `roster` | `month` (`DATE`, first day of month), `status` (`DRAFT`/`PUBLISHED`), `revision` (int ≥ 1), `generated_at`, `published_at` (nullable) | `month` unique |
 | `roster_entry` | `roster_id`, `employee_id`, `date`, `status` (day status enum), `origin` (`INPUT_LOCKED`/`GENERATED`/`MANUAL`) | unique (`roster_id`, `employee_id`, `date`) (HC-07) |
 | `cover_assignment` | `roster_id`, `process_id`, `employee_id`, `date`, `allocation_percent` (int 1–100), `origin` (`GENERATED`/`MANUAL`) | unique (`roster_id`, `process_id`, `employee_id`, `date`) |
-| `audit_entry` | `roster_id` (nullable FK → roster; null only for `DEMO_RESET` system rows), `kind` (text enum), `summary` (text), `payload` (jsonb), `actor` (text, `"demo"` in v1) | append-only: no update/delete in repo or API; index (`roster_id`, `created_at`) |
+| `audit_entry` | `roster_id` (nullable FK → roster; null only for `DEMO_RESET` system rows), `kind` (text enum), `summary` (text), `payload` (text, JSON), `actor` (text, `"demo"` in v1) | append-only: no update/delete in repo or API; index (`roster_id`, `created_at`) |
 | `rate_limit_bucket` | `key` (text), `window_start` (timestamptz), `count` (int) | primary key (`key`, `window_start`); old rows cleaned lazily |
 
 Indexes: every foreign key; `roster_entry (roster_id, date)`; `roster_entry (employee_id, date)`; `leave (employee_id, start_date, end_date)`; `requirement_override (process_id, date)`; `cover_assignment (roster_id, date)`; `audit_entry (roster_id, created_at)`.
@@ -175,7 +175,7 @@ The validator is the single source of truth for conflicts (ADR-006). Generator, 
 
 ## 6. Services
 
-Services load data through repositories, call the domain, persist results in transactions, write audit entries, and return DTOs. Each service is a class or factory in `src/services` with constructor-injected repositories (for testability).
+Services load data through repositories, call the domain, persist results in transactions, write audit entries, and return DTOs. Each service is a class or factory in `src/services` with constructor-injected repositories (for testability). Shared helpers in `src/repositories/transaction.ts`: `withTransaction` (interactive transaction, 60 s timeout) and `withAdvisoryLock` (takes `pg_advisory_xact_lock(421001)` inside the transaction). Generate, roster mutations and demo reset use the advisory lock. `auditEntryRepository` is append-only and exposes create/find only. Calendar profile days are read and replaced through `calendarProfileRepository`.
 
 - `ConfigService` — CRUD for pods, employees, brands, process types, processes, calendar profiles, overrides, assignments, holidays, settings. Validates cross-entity rules (e.g. pod lead active, 7 calendar days, uniqueness). Input changes trigger the recompute flow (section 8).
 - `AvailabilityService` — CRUD for leaves, comp-offs, unavailability. Changing a record triggers the recompute flow.

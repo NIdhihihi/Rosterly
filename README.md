@@ -4,7 +4,7 @@ A browser tool for an operations manager who plans monthly rosters for a team of
 
 Built for the DataStraw internship assignment. All names, brands and holidays in the sample data are fictional.
 
-- **Live app:** <!-- FILL BEFORE SUBMIT: https://... --> _to be added after deploy (TASK-082)_
+- **Live app:** https://rosterly-68sk.vercel.app (skeleton deployment; final app checked at TASK-082)
 - **Demo video:** <!-- FILL BEFORE SUBMIT: link --> _to be added after recording (TASK-092)_
 
 ---
@@ -29,8 +29,8 @@ The UI has no login. It is a shared demo workspace with fictional data. Anyone w
 Requirements: Node.js 20 or newer, npm, a PostgreSQL 15+ database (local or hosted), Git.
 
 ```bash
-git clone <repo-url>
-cd smart-roster
+git clone https://github.com/NIdhihihi/Rosterly.git
+cd Rosterly
 npm ci
 
 cp .env.example .env.local
@@ -58,7 +58,7 @@ Open `http://localhost:3000`. No roster exists for the first month: click **Gene
 | `npm run test:integration` | Service and API tests against `TEST_DATABASE_URL` (name must end in `_test`) |
 | `npm run test:e2e` | Playwright end-to-end flows |
 | `npm run db:migrate` | `prisma migrate deploy` |
-| `npm run db:seed` | Load the seed dataset (fails if data exists unless `-- --reset` is passed on a non-production database) |
+| `npm run db:seed` | Replace all tables with the seed dataset in one transaction (operator use; run migrations first) |
 | `npm run demo:reset` | Operator-only reset to seed via `POST /api/admin/demo-reset` with the bearer token from your env file (not exposed in the UI) |
 
 ### Environment variables
@@ -123,6 +123,7 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). UI: [`docs/DESIGN.md`](
 | [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) | Answers to gaps in the problem statement |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log (ADR) |
 | [`docs/TASKS.md`](docs/TASKS.md) | Build plan |
+| [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | Work log: what changed, checks run, next task |
 | [`RULES.md`](RULES.md) | Working rules and definition of done |
 | [`AGENTS.md`](AGENTS.md) | Entry point for AI coding agents |
 
@@ -241,7 +242,7 @@ The Smart Roster Management System is a deterministic rule engine behind a simpl
 
 ## Status and limitations
 
-- Live URL, demo video link and measured generation time: <!-- FILL BEFORE SUBMIT: link, link, "generate + validate December 2026: median X ms" --> to be added before submission (TASK-090).
+- Live URL: https://rosterly-68sk.vercel.app. Demo video link and measured generation time: <!-- FILL BEFORE SUBMIT: link, "generate + validate December 2026: median X ms" --> to be added before submission (TASK-090).
 - Not built in v1: login and roles, approval workflow, notifications, alternative plan comparison, AI explanations, Google Sheets export, overnight shifts, shift preferences, preferred leave dates, analytics.
 - No real personal data should be entered. The workspace is open to anyone with the link.
 

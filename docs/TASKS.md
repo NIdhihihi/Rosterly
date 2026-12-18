@@ -3,9 +3,9 @@
 > Work one task at a time: Understand → Plan → Implement → Test → Review → Commit → Update docs.
 > Tags: **[M]** must, **[S]** should, **[C]** could (see `docs/PRD.md`).
 > Requirement ids refer to the PRD; test ids to `docs/TEST_PLAN.md`. Done = `RULES.md` section 13.
-> Phase 0 and the documents are finalised. Start at **TASK-003**, then Phase 1.
+> Phases 0–3 are complete. Next unchecked task: **TASK-040** (Phase 4 — Services and API).
 
-## Schedule (revised for a Wed 16 Dec 2026 start; target: finish before the expected Fri 18 Dec ~11:58 IST deadline)
+## Schedule (historical plan from the Wed 16 Dec 2026 start; Phases 0–3 are done)
 
 | Day | Focus | Must be true at end of day |
 |---|---|---|

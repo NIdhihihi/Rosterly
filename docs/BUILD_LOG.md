@@ -6,6 +6,24 @@
 
 ---
 
+## 2026-12-18 — Pre-Phase 4 docs sync and repository gap fixes
+
+**Done**
+- Updated owner docs to match the current code and state: `AGENTS.md`, `RULES.md`, `README.md`, `docs/TASKS.md`, `docs/SEED_DATA_SPEC.md`, `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`, `docs/TEST_PLAN.md`, `docs/SECURITY.md`.
+- README: corrected the clone directory, the seed script description (it replaces all tables in one transaction), the live URL, and added the build log to the document list.
+- Seed spec: fixed the process-type count to 4 and noted that the DRAFT/revision-1 roster row is created by the Phase 4 service.
+- Domain rules: added `NON_OPERATING` to the shortfall cause list, matched the `SHIFT_WEEKLY_OFF` ranking to the code, and noted that `MANUAL_ESCALATION` has no delta.
+- Architecture: documented the implemented schema (TEXT ids and ISO dates, JSON stored as text, timestamps `TIMESTAMP(3)`, mirror columns, `calendar_profile_day.id`, constraint counts) and the repository transaction helpers.
+- Code fixes: removed the audit update/delete functions so the repository is append-only; added `src/repositories/calendarProfileRepository.ts`; added `src/repositories/transaction.ts` with `withTransaction` and `withAdvisoryLock`.
+
+**Checks**
+- `npm run lint`, `npm run typecheck`, `npm run test:unit` (14 files, 63 tests), `npm run test:integration` (1 file, 2 tests), `npm run format:check` and `npm run build` passed after all edits.
+
+**Not done / not checked**
+- Phase 4 is not started. The production Neon database is still not migrated.
+
+**Next unchecked task:** TASK-040 — API conventions.
+
 ## 2026-12-18 — Phase 2 gap fixes and Phase 3 domain engine
 
 **Done**

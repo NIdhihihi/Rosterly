@@ -1,6 +1,6 @@
 # SEED_DATA_SPEC.md — Sample dataset
 
-> Dataset name: `seed-dataset` (folder `seed/seed-dataset.ts`). Live in `files/` style data only — never imported by app runtime code except through the seed runner.
+> Dataset name: `seed-dataset` (`seed/seed-dataset.ts`). Data only — never imported by app runtime code except through the seed runner.
 > Used for the deployed demo, the demo video, seed checks (TC-31) and the December 2026 walkthrough.
 > All names, brands and holidays are fictional. Dates are fixed so tests and demos do not depend on "today".
 
@@ -9,7 +9,7 @@
 ## 1. Required shape (from the PDF and PRD A1–A7, S1–S3)
 
 - At least 30 active employees → **34**.
-- Multiple brands and pods → **15 brands, 5 pods, 5 process types**.
+- Multiple brands and pods → **15 brands, 5 pods, 4 process types**.
 - ~80% of brands single-resource → **12 of 15 = 80%**; remaining 3 have 2–3 employees.
 - Every brand has at least one regular employee; multi-employee brands include different processes, a shared process and a process that needs 2+ staff.
 - All three calendar patterns exist; one brand has processes on different calendars.
@@ -293,6 +293,6 @@ The seed test must assert:
 8. 4 requirement overrides (3 DATE, 1 WEEKDAY) with valid scope fields.
 9. All 9 settings present with correct types and values from section 2.
 10. Holidays: 2026-12-25, 2027-01-01, 2027-01-26.
-11. Generate FULL for 2026-12 produces the baseline in section 7 (conflict codes/counts, 1054 entries, revision 1, DRAFT).
+11. Generate FULL for 2026-12 produces the baseline in section 7 (conflict codes/counts, 1054 entries). The roster row is created as DRAFT, revision 1 by the roster service (Phase 4).
 
 Keep the dataset file readable: one exported object/const per entity list (pods, employees, brands, processTypes, processes, calendarProfiles, overrides, assignments, holidays, leaves, compOffs, unavailability, settings). Ids may be deterministic strings like `brand-novaskin`, `emp-001`, `proc-novaskin-cs` to make tests readable; the database uses strings (UUID format not required for seed ids, Prisma `cuid()`/`uuid()` for new rows).

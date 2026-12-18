@@ -21,14 +21,7 @@ export async function findAllAuditEntries() {
   return getPrisma().auditEntry.findMany();
 }
 
+// Append-only: no update or delete functions exist for audit entries.
 export async function createAuditEntry(data: AuditEntryCreateData) {
   return getPrisma().auditEntry.create({ data });
-}
-
-export async function updateAuditEntry(id: string, data: Partial<AuditEntryCreateData>) {
-  return getPrisma().auditEntry.update({ where: { id }, data });
-}
-
-export async function deleteAuditEntry(id: string) {
-  return getPrisma().auditEntry.delete({ where: { id } });
 }
