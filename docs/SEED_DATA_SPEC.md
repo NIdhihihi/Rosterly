@@ -115,7 +115,7 @@ Rohan Patel is the **cross-brand employee** (NovaSkin ACC 50% + Kaya Care ACC 50
 | B6 | FitFuel | CS · Always; ACC · Always | 1, 1 | Kavya Menon 50% / 50% | FLEXIBLE, prefers Thu |
 | B7 | Loomly | CS · Except holidays; ACC · Except holidays | 1, 1 | Vivaan Joshi 50% / 50% | FLEXIBLE, prefers Fri |
 | B8 | SpiceRoute | CS · Except holidays; ACC · Except holidays | 1, 1 | Anika Desai 50% / 50% | FLEXIBLE, prefers Mon |
-| B9 | UrbanNest | CS · Except holidays; Retention · Except holidays | 1, 1 | Dev Malhotra 50% / 50% | **FIXED** Sun |
+| B9 | UrbanNest | CS · Sundays and holidays off; Retention · Sundays and holidays off | 1, 1 | Dev Malhotra 50% / 50% | **FIXED** Sun |
 | B10 | GlowMint | CS · Sundays and holidays off; ACC · Sundays and holidays off | 1, 1 | Isha Kapoor 50% / 50% | FLEXIBLE, prefers Tue |
 | B11 | PaperKite | CS · Sundays and holidays off; ACC · Sundays and holidays off | 1, 1 | Aditya Bose 50% / 50% | FLEXIBLE, prefers Wed |
 | B12 | Nimbu Labs | CS · Sundays and holidays off; Retention · Sundays and holidays off | 1, 1 | Sara Fernandes 50% / 50% | FLEXIBLE, prefers Sat |
@@ -126,7 +126,8 @@ Rohan Patel is the **cross-brand employee** (NovaSkin ACC 50% + Kaya Care ACC 50
 All single-resource processes use shift windows from section 3.3. "Always" = Every day including holidays; "Except holidays" = Every day except holidays; "Sundays and holidays off" = that profile.
 
 Policy notes:
-- FIXED employees in the seed: Aarav Sharma (Sun — NovaSkin CS has Meera on Sundays), Dev Malhotra (Sun — UrbanNest closed Sundays), Ananya Rao (Sun — Rootly NDR closed Sundays). Fixed offs never create a gap in the seed.
+- FIXED employees in the seed: Dev Malhotra (Sun — UrbanNest closed Sundays) and Ananya Rao (Sun — Rootly NDR closed Sundays). Fixed offs never create a gap in the seed.
+- Aarav Sharma is FLEXIBLE with preferred weekday Sunday (7). NovaSkin CS has Meera working on Sundays, so a backup cover (Sneha Reddy, same pod) keeps required staff at 2 when Aarav takes his preferred Sunday off. This avoids a fixed-off gap in the baseline.
 - All other regular employees are FLEXIBLE with the preferred weekday shown, quota not set (uses default 1).
 - One flexible employee has an explicit quota: Diya Nair `weekly_offs_per_week = 2`.
 
@@ -263,7 +264,7 @@ The seed check test (TC-31) and the demo script rely on this baseline. Exact ids
 - **No** `WEEKLY_OFF_QUOTA_VIOLATION`, `UNSTAFFED_PROCESS` or `OVERLAPPING_ASSIGNMENT` in the baseline.
 - **INFO:** one `SINGLE_POINT_OF_FAILURE` per single-resource brand = 12.
 - **WARNING:** 0 or more `PREFERENCE_VIOLATED` (at most a few; the generator should honour preferred weekdays where feasible). The test asserts the count is ≤ 5 and that no ERROR code other than the five above exists.
-- Fixed offs present: Aarav on Sundays, Dev on Sundays, Ananya on Sundays.
+- Sunday offs present: Aarav (flexible, preferred Sunday) on Sundays with backup cover; Dev and Ananya have locked `NON_OPERATING` on Sundays because UrbanNest and Rootly NDR are closed. Their fixed Sunday off never creates a gap.
 - **Covers:** the baseline can contain GENERATED cover assignments. Sole employees on 7-day processes have no slack-feasible off day, so the generator attaches backup covers (section 8.3) to make their flexible weekly offs feasible. This is expected. The test asserts that no ERROR other than the five listed exists, not that covers are zero.
 - Kaya Care ACC operates on 25 Dec (override) and Rohan is scheduled working on 25 Dec unless leave; verify in the test.
 

@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-18 — Phase 2 gap fixes and Phase 3 domain engine
+
+**Done**
+- Phase 2 fixes: rewrote `seed/seed-dataset.ts` to the full 34-employee, 15-brand, 30-process dataset; added `prisma/seed.ts`; added migration `20261218090000_phase2_constraints` with foreign keys, CHECK constraints and indexes; added `TC-31` dataset and baseline checks.
+- Seed spec fix: UrbanNest uses `Sundays and holidays off` (matching its closed-Sunday policy) and Aarav Sharma is flexible with preferred Sunday plus backup cover. This removes fixed-off gaps from the December 2026 baseline. Updated `docs/SEED_DATA_SPEC.md`.
+- Phase 3: added pure `src/domain` modules for types, dates, canonical ordering/ids, message catalogue, requirements, day status, coverage, HC-05, validator, suggestions, impact analysis and generator. Added unit tests titled TC-04…TC-44, TC-16…TC-43 and TC-31.
+- Performance: validator now precomputes assignments/covers; generator uses a fast backup-candidate check. Seed FULL generate runs in about 3.5 s in the unit test.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npm run test:unit` passed: 14 files, 63 tests.
+- `npm run test:integration` passed: 1 file, 2 tests.
+- Seed December 2026 FULL baseline: 1054 entries, 5 ERRORs, 12 INFO, 0 cross-brand gaps, warnings within the limit.
+
+**Database verification (guarded test database `app_test`)**
+- Applied all 4 migrations to `app_test` with guard checks. The first run exposed missing primary keys in the init migration and a missing `id` column on `calendar_profile_day`; added both to the Phase 2 constraints migration and re-applied cleanly.
+- Fixed the seed runner order (pods before employees, then pod lead updates) and raised the interactive transaction timeout to 60 s for the remote test database.
+- Ran `prisma/seed.ts` on `app_test`: succeeded. Row counts matched the dataset for all 14 seeded tables; the database has 20 primary keys, 18 foreign keys and 21 CHECK constraints. A foreign key violation was rejected with code 23503 and a CHECK violation with code 23514.
+- `TC-31` unit test passed.
+
+**Not done / not checked**
+- The migration and seed were applied only to the guarded `app_test` database, not to the production Neon database.
+- TC-44 revert-on-published and no-write preview behaviour are service/API tests; Phase 3 covers the pure impact portion only.
+
+**Next unchecked task:** TASK-040 — API conventions.
+
 ## 2026-12-17 — TASK-016 preview deploy and Neon database wiring
 
 **Done**
