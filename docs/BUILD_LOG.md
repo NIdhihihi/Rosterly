@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-20 — TASK-052 team and pods screens
+
+**Done**
+- Added `src/components/config/team-screen.tsx`: a client screen for pods and employees. Pods table (name, lead, active) with new/edit drawer and delete. Employees table (code, name, pod, policy, days, quota, status, tags) with new/edit drawer. Employee form: full name, code, pod, active, policy radio (Fixed days / Flexible), weekday multi-selects, weekly quota (blank = default). Deactivation uses a confirm dialog explaining roster impact. Lead-in-use error shown in the form banner. Badges "Backup only" / "No assignment" derived from assignments.
+- Updated `src/app/(app)/configure/team/page.tsx` to render `TeamScreen`.
+- Added `tests/unit/components/team.test.tsx` (2 tests: empty states, new-pod drawer).
+- Docs: `TASKS.md` marks TASK-052 done; `AGENTS.md` start task updated to TASK-053.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npm run test:unit` (team test) passed: 2 tests.
+- `npm run build` passed; route `/configure/team` present.
+- Viewed `/configure/team` in the browser at dev: empty states render, "New pod" drawer opens with name/lead/active fields. Pod save could not be verified because the dev database is unseeded and has an incomplete schema (failed migration `20261217162824_add_comp_off_partial_unique`); no data was changed.
+
+**Not done / not checked**
+- CRUD against real data was not verified due to dev database state.
+- Employee deactivation impact and lead-in-use error path were not exercised in the browser.
+
+**Next unchecked task:** TASK-053 — Brands, processes, assignments screens.
+
+---
+
 ## 2026-12-20 — TASK-051 app shell, demo banner, navigation, month selector, dashboard
 
 **Done**
