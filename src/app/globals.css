@@ -1,10 +1,113 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens from docs/DESIGN.md section 6. Components must use the semantic
+ * token names below, never raw colours. The `@theme inline` block maps them to
+ * Tailwind utilities such as `bg-surface`, `text-muted` and `bg-day-leave-bg`.
+ */
 :root {
   color-scheme: light;
+
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --border: #d9dee7;
+  --text: #1b2430;
+  --text-muted: #5a6577;
+  --primary: #1f5ae0;
+  --primary-hover: #1848b8;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --warn: #8a5a00;
+  --warn-bg: #fff4d6;
+  --ok: #17663a;
+  --ok-bg: #e7f5ec;
+  --info: #1d5fa8;
+  --info-bg: #e8f1fb;
+
+  /* Day statuses (DESIGN.md section 6): text on background, contrast >= 4.5:1. */
+  --day-working-fg: #1b2430;
+  --day-working-bg: #ffffff;
+  --day-weekly-off-fg: #5a4200;
+  --day-weekly-off-bg: #f3e7c8;
+  --day-public-holiday-fg: #4b2e83;
+  --day-public-holiday-bg: #ede7f8;
+  --day-leave-fg: #174b8a;
+  --day-leave-bg: #e3eefb;
+  --day-comp-off-fg: #0b5a52;
+  --day-comp-off-bg: #dff3f0;
+  --day-unavailable-fg: #8f1d14;
+  --day-unavailable-bg: #fbe4e1;
+  --day-non-operating-fg: #5a6577;
+  --day-non-operating-bg: #eef0f4;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
 }
 
-body {
-  background-color: #ffffff;
-  color: #111827;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+
+  --color-day-working-fg: var(--day-working-fg);
+  --color-day-working-bg: var(--day-working-bg);
+  --color-day-weekly-off-fg: var(--day-weekly-off-fg);
+  --color-day-weekly-off-bg: var(--day-weekly-off-bg);
+  --color-day-public-holiday-fg: var(--day-public-holiday-fg);
+  --color-day-public-holiday-bg: var(--day-public-holiday-bg);
+  --color-day-leave-fg: var(--day-leave-fg);
+  --color-day-leave-bg: var(--day-leave-bg);
+  --color-day-comp-off-fg: var(--day-comp-off-fg);
+  --color-day-comp-off-bg: var(--day-comp-off-bg);
+  --color-day-unavailable-fg: var(--day-unavailable-fg);
+  --color-day-unavailable-bg: var(--day-unavailable-bg);
+  --color-day-non-operating-fg: var(--day-non-operating-fg);
+  --color-day-non-operating-bg: var(--day-non-operating-bg);
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.4;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Diagonal hatch for WEEKLY_OFF cells (DESIGN.md section 6). */
+.hatch {
+  background-image: repeating-linear-gradient(45deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

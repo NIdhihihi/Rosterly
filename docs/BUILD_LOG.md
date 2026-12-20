@@ -6,6 +6,31 @@
 
 ---
 
+## 2026-12-20 — TASK-050 design tokens, base components and `/design`
+
+**Done**
+- Tokens: `src/app/globals.css` now holds the `DESIGN.md` section 6 palette in `:root` plus the seven day-status colour pairs, mapped to Tailwind v4 utilities with `@theme inline` (`bg-surface`, `text-muted`, `bg-day-leave-bg`, `rounded-card`, `rounded-control`). Focus ring, 1.4 line-height, system sans stack, a `.hatch` pattern for weekly offs and a reduced-motion guard. No new colour values were invented.
+- Primitives in `src/components/ui`: button (primary, secondary, ghost, danger; icon; link), form field with hint and error wiring, error summary that takes focus, text/date/month/number/time/search inputs, select, textarea, checkbox, toggle, weekday multi-select, badges (7 day statuses, 4 coverage, 3 severities, 3 verdicts) with a lock/pencil origin mark, card and stat card, table with sticky head and sortable header, pagination, tabs, segmented control, filter chips, breadcrumb, modal, confirm dialog, drawer that becomes a bottom sheet under 768 px, toast, alert, banner, empty state, skeleton, spinner, tooltip that shows on keyboard focus, and the audit list.
+- Roster parts in `src/components/roster`: `RosterCell` (accessible name carries employee, date, status and origin), `MiniCoverageCell`, `DayHeader`, `RowHeader`, `Legend`, `CoverageLegend`, `ConflictCard`, `CauseList`, `SuggestionCard`, `DeltaSummary`, `VerdictCard`.
+- `/design` page: `src/app/design/page.tsx` returns 404 when `NODE_ENV` is `production` (owner decision, `DESIGN.md` section 3) and renders `src/components/design-gallery.tsx`, which shows every component in default, hover, focus, disabled, loading and error states. Sample text uses placeholders such as "Employee A", never seed names.
+- Component tests: added `@testing-library/react`, `@testing-library/user-event` and `@testing-library/jest-dom` (Testing Library is pre-approved in `RULES.md` section 12; owner approved the install). New suites in `tests/unit/components` cover buttons, badges, form field and error summary, toggle and weekday select, modal/confirm/drawer focus handling, roster cells and the conflict card. They run under jsdom through a per-file directive and share `tests/setup/dom.ts`.
+- Docs: `TASKS.md` marks TASK-050 done and moves the next task to TASK-051; `AGENTS.md` start task updated; `TEST_PLAN.md` naming rule covers component tests.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npm run test:unit` passed: 19 files, 92 tests (29 new component tests).
+- `npm run build` passed; `/design` is in the route list.
+- Viewed `/design` in the browser at 1440 px and 375 px: tokens, badges, toggles, slide-over drawer and the error states render. At 375 px the page has no sideways scroll (document width 360 px). The toggle knob moves when checked.
+
+**Not done / not checked**
+- The production 404 gate was checked by reading the code; the built page was not opened on a production server.
+- Hover and keyboard-focus visuals were not checked with a real pointer or Tab pass; the tooltip and focus ring were only read in code.
+- The gallery is not linked from any navigation yet; TASK-051 adds the app shell.
+- Nothing was committed or pushed in this block.
+
+**Next unchecked task:** TASK-051 — app shell, demo banner, navigation, month selector, dashboard.
+
 ## 2026-12-20 — TASK-047 integration tests
 
 **Done**

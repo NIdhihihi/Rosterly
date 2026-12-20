@@ -22,7 +22,7 @@
 
 **Test-first:** domain code in Phase 3 is written after its tests. Every bug found later gets a new test named after the bug.
 
-**Naming:** test files `tests/unit/domain/<area>.test.ts`, `tests/integration/<area>.test.ts`, `tests/e2e/<flow>.spec.ts`. Each test title starts with its ID, e.g. `TC-12 de-duplicates ...`.
+**Naming:** test files `tests/unit/domain/<area>.test.ts`, `tests/unit/components/<area>.test.tsx`, `tests/integration/<area>.test.ts`, `tests/e2e/<flow>.spec.ts`. Each test title starts with its ID, e.g. `TC-12 de-duplicates ...`. Component tests run under jsdom and start with their task ID (`TASK-050 ...`) until TASK-070 maps them to a TC ID. They import `tests/setup/dom.ts` for the jest-dom matchers and cleanup.
 
 ---
 
