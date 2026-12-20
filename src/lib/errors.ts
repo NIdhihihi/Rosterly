@@ -54,6 +54,22 @@ export interface ErrorBody {
   };
 }
 
+/**
+ * Pick the API code for an unknown thrown value.
+ * The request id is never placed here; it is added to every error body by the mapper.
+ */
+export function toErrorCode(error: unknown): ErrorCode {
+  if (error instanceof AppError) return error.code;
+  if (error === 'NOT_FOUND') return 'NOT_FOUND';
+  if (error === 'FORBIDDEN') return 'FORBIDDEN';
+  if (error === 'CONFLICT') return 'CONFLICT';
+  if (error === 'LOCKED_ENTRY') return 'LOCKED_ENTRY';
+  if (error === 'ROSTER_NOT_PUBLISHABLE') return 'ROSTER_NOT_PUBLISHABLE';
+  if (error === 'PAYLOAD_TOO_LARGE') return 'PAYLOAD_TOO_LARGE';
+  if (error === 'RATE_LIMITED') return 'RATE_LIMITED';
+  return 'INTERNAL';
+}
+
 /** Map any thrown value to a safe status and standard error body. */
 export function toErrorResponse(
   error: unknown,

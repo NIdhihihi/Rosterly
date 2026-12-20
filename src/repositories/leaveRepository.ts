@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface LeaveCreateData {
   employee: string;
@@ -9,22 +9,26 @@ export interface LeaveCreateData {
   reason?: string | null;
 }
 
-export async function findLeaveById(id: string) {
-  return getPrisma().leave.findUnique({ where: { id } });
+export async function findLeaveById(id: string, client?: RepoClient) {
+  return resolveClient(client).leave.findUnique({ where: { id } });
 }
 
-export async function findLeaveByEmployeeId(employeeId: string) {
-  return getPrisma().leave.findMany({ where: { employeeId } });
+export async function findLeaveByEmployeeId(employeeId: string, client?: RepoClient) {
+  return resolveClient(client).leave.findMany({ where: { employeeId } });
 }
 
-export async function createLeave(data: LeaveCreateData) {
-  return getPrisma().leave.create({ data });
+export async function findAllLeaves(client?: RepoClient) {
+  return resolveClient(client).leave.findMany();
 }
 
-export async function updateLeave(id: string, data: Partial<LeaveCreateData>) {
-  return getPrisma().leave.update({ where: { id }, data });
+export async function createLeave(data: LeaveCreateData, client?: RepoClient) {
+  return resolveClient(client).leave.create({ data });
 }
 
-export async function deleteLeave(id: string) {
-  return getPrisma().leave.delete({ where: { id } });
+export async function updateLeave(id: string, data: Partial<LeaveCreateData>, client?: RepoClient) {
+  return resolveClient(client).leave.update({ where: { id }, data });
+}
+
+export async function deleteLeave(id: string, client?: RepoClient) {
+  return resolveClient(client).leave.delete({ where: { id } });
 }

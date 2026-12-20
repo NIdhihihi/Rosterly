@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface CompOffCreateData {
   employee: string;
@@ -8,22 +8,30 @@ export interface CompOffCreateData {
   reason?: string | null;
 }
 
-export async function findCompOffById(id: string) {
-  return getPrisma().compOff.findUnique({ where: { id } });
+export async function findCompOffById(id: string, client?: RepoClient) {
+  return resolveClient(client).compOff.findUnique({ where: { id } });
 }
 
-export async function findCompOffsByEmployeeId(employeeId: string) {
-  return getPrisma().compOff.findMany({ where: { employeeId } });
+export async function findCompOffsByEmployeeId(employeeId: string, client?: RepoClient) {
+  return resolveClient(client).compOff.findMany({ where: { employeeId } });
 }
 
-export async function createCompOff(data: CompOffCreateData) {
-  return getPrisma().compOff.create({ data });
+export async function findAllCompOffs(client?: RepoClient) {
+  return resolveClient(client).compOff.findMany();
 }
 
-export async function updateCompOff(id: string, data: Partial<CompOffCreateData>) {
-  return getPrisma().compOff.update({ where: { id }, data });
+export async function createCompOff(data: CompOffCreateData, client?: RepoClient) {
+  return resolveClient(client).compOff.create({ data });
 }
 
-export async function deleteCompOff(id: string) {
-  return getPrisma().compOff.delete({ where: { id } });
+export async function updateCompOff(
+  id: string,
+  data: Partial<CompOffCreateData>,
+  client?: RepoClient,
+) {
+  return resolveClient(client).compOff.update({ where: { id }, data });
+}
+
+export async function deleteCompOff(id: string, client?: RepoClient) {
+  return resolveClient(client).compOff.delete({ where: { id } });
 }

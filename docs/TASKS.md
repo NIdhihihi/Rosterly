@@ -3,7 +3,7 @@
 > Work one task at a time: Understand → Plan → Implement → Test → Review → Commit → Update docs.
 > Tags: **[M]** must, **[S]** should, **[C]** could (see `docs/PRD.md`).
 > Requirement ids refer to the PRD; test ids to `docs/TEST_PLAN.md`. Done = `RULES.md` section 13.
-> Phases 0–3 are complete. Next unchecked task: **TASK-040** (Phase 4 — Services and API).
+> Phases 0–4 are complete. Next unchecked task: **TASK-050** (Phase 5 — UI foundation).
 
 ## Schedule (historical plan from the Wed 16 Dec 2026 start; Phases 0–3 are done)
 
@@ -50,14 +50,14 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-039 [M]** Determinism, canonical ordering and incremental-versus-full parity tests. (TC-16, TC-38, TC-42)
 
 ## Phase 4 — Services and API
-- [ ] **TASK-040 [M]** API conventions: Zod schemas (strict), error shape, status codes incl. 405/413/429, cursor pagination, request-id, no-store, input limits. (TC-29, TC-47, TC-49)
-- [ ] **TASK-041 [M]** Configuration endpoints: pods, employees, brands, process-types, processes, calendars, requirement-overrides, assignments, holidays, settings; ChangeApplier flow (recompute locked entries, impact report, revert PUBLISHED to DRAFT, audit); employee deactivation rules. (W1, W2, A8, S5, O10) (TC-22, TC-23, TC-25, TC-45, TC-48)
-- [ ] **TASK-042 [M]** Availability endpoints: leaves, comp-offs, unavailability with status and impact flow. (W3, F4, A-14, A-19) (TC-25, TC-26, TC-44)
-- [ ] **TASK-043 [M]** Roster endpoints: `GET /rosters`, generate (all modes, `expectedRevision`), get with filters, entries edit with delta and `LOCKED_ENTRY`, covers add/remove, validate, publish gate, unpublish, suggestions, impact-preview, audit list. (W4–W8, E7) (TC-18, TC-19, TC-40, TC-46, TC-47)
-- [ ] **TASK-044 [S]** CSV export with formula neutralisation and safe headers. (O8) (TC-28, SEC-06)
-- [ ] **TASK-045 [M]** Operator demo reset: `POST /api/admin/demo-reset` (bearer, hashed constant-time compare, limits, cooldown, advisory lock, one transaction, audit row) + `scripts/demo-reset.ts` (`npm run demo:reset`). No UI button. (SUB1, SEC-02) (TC-34)
-- [ ] **TASK-046 [S]** `autoRepairOnInputChange` behaviour after saved changes. (O3)
-- [ ] **TASK-047 [M]** Integration tests for every endpoint (TC-22, 23, 25, 29, 30, 31, 34, 40, 45, 46, 47, 48, 49) and SEC-01…SEC-10.
+- [x] **TASK-040 [M]** API conventions: Zod schemas (strict), error shape, status codes incl. 405/413/429, cursor pagination, request-id, no-store, input limits. (TC-29, TC-47, TC-49)
+- [x] **TASK-041 [M]** Configuration endpoints: pods, employees, brands, process-types, processes, calendars, requirement-overrides, assignments, holidays, settings; ChangeApplier flow (recompute locked entries, impact report, revert PUBLISHED to DRAFT, audit); employee deactivation rules. (W1, W2, A8, S5, O10) (TC-22, TC-23, TC-25, TC-45, TC-48)
+- [x] **TASK-042 [M]** Availability endpoints: leaves, comp-offs, unavailability with status and impact flow. (W3, F4, A-14, A-19) (TC-25, TC-26, TC-44)
+- [x] **TASK-043 [M]** Roster endpoints: `GET /rosters`, generate (all modes, `expectedRevision`), get with filters, entries edit with delta and `LOCKED_ENTRY`, covers add/remove, validate, publish gate, unpublish, suggestions, impact-preview, audit list. (W4–W8, E7) (TC-18, TC-19, TC-40, TC-46, TC-47)
+- [x] **TASK-044 [S]** CSV export with formula neutralisation and safe headers. (O8) (TC-28, SEC-06)
+- [x] **TASK-045 [M]** Operator demo reset: `POST /api/admin/demo-reset` (bearer, hashed constant-time compare, limits, cooldown, advisory lock, one transaction, audit row) + `scripts/demo-reset.ts` (`npm run demo:reset`). No UI button. (SUB1, SEC-02) (TC-34)
+- [x] **TASK-046 [S]** `autoRepairOnInputChange` behaviour after saved changes. (O3)
+- [x] **TASK-047 [M]** Integration tests for every endpoint (TC-22, 23, 25, 29, 30, 31, 34, 40, 45, 46, 47, 48, 49) and SEC-01…SEC-10. (DB-backed suites skip until `TEST_DATABASE_URL` is set.)
 
 ## Phase 5 — UI foundation
 - [ ] **TASK-050 [M]** Design tokens, base components, `/design` page showing all states. (`docs/DESIGN.md`)

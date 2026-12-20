@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface UnavailabilityCreateData {
   employee: string;
@@ -7,22 +7,30 @@ export interface UnavailabilityCreateData {
   reason?: string | null;
 }
 
-export async function findUnavailabilityById(id: string) {
-  return getPrisma().unavailability.findUnique({ where: { id } });
+export async function findUnavailabilityById(id: string, client?: RepoClient) {
+  return resolveClient(client).unavailability.findUnique({ where: { id } });
 }
 
-export async function findUnavailabilitiesByEmployeeId(employeeId: string) {
-  return getPrisma().unavailability.findMany({ where: { employeeId } });
+export async function findUnavailabilitiesByEmployeeId(employeeId: string, client?: RepoClient) {
+  return resolveClient(client).unavailability.findMany({ where: { employeeId } });
 }
 
-export async function createUnavailability(data: UnavailabilityCreateData) {
-  return getPrisma().unavailability.create({ data });
+export async function findAllUnavailability(client?: RepoClient) {
+  return resolveClient(client).unavailability.findMany();
 }
 
-export async function updateUnavailability(id: string, data: Partial<UnavailabilityCreateData>) {
-  return getPrisma().unavailability.update({ where: { id }, data });
+export async function createUnavailability(data: UnavailabilityCreateData, client?: RepoClient) {
+  return resolveClient(client).unavailability.create({ data });
 }
 
-export async function deleteUnavailability(id: string) {
-  return getPrisma().unavailability.delete({ where: { id } });
+export async function updateUnavailability(
+  id: string,
+  data: Partial<UnavailabilityCreateData>,
+  client?: RepoClient,
+) {
+  return resolveClient(client).unavailability.update({ where: { id }, data });
+}
+
+export async function deleteUnavailability(id: string, client?: RepoClient) {
+  return resolveClient(client).unavailability.delete({ where: { id } });
 }

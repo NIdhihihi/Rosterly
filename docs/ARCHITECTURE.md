@@ -64,7 +64,8 @@ src/
   types/          Shared types and Zod schemas
   utils/          Small generic helpers
 prisma/           schema, migrations, seed runner
-seed/             Seed dataset files (data only) — never imported by app runtime code
+seed/             Seed dataset files (data only). `seed/seed-dataset.ts` re-exports `src/data/seedDataset.ts`
+                  so the demo reset service can load the same data without importing `seed/`
 tests/            unit, integration, e2e, fixtures, static
 docs/             Project documents
 ```
@@ -198,7 +199,7 @@ Style: REST, JSON, base path `/api/v1`. Zod validation on every input at the bou
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | Zod failure, bad month/date/UUID/cursor, limit out of range, batch too large |
+| 400 | `VALIDATION_ERROR` | Zod failure, bad month/date/id/cursor, limit out of range, batch too large |
 | 403 | `FORBIDDEN` | Demo reset disabled or bad/missing token |
 | 404 | `NOT_FOUND` | Resource or roster month not found, or unknown `/api/*` route (map unknown API routes to this shape) |
 | 405 | `METHOD_NOT_ALLOWED` | Wrong method on a known path |
@@ -212,6 +213,8 @@ Style: REST, JSON, base path `/api/v1`. Zod validation on every input at the bou
 - `x-request-id` on every response (validated client value or generated UUID).
 - `Cache-Control: no-store` on all API responses.
 - List endpoints: cursor pagination `?limit=&cursor=`. Default limit 50, max 100; cursor is opaque base64 of `{sortValue, id}`; malformed cursor → 400. Deterministic order (`sort` allowlist per resource, default `id` ascending; or documented natural order).
+- Resource ids use a safe id pattern: `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` (readable seed ids such as `brand-novaskin` and UUIDs both pass; spaces and path separators fail with 400).
+- Response envelopes: list returns `{ items, nextCursor }` (cursor pagination, default order by `id` ascending); single item returns `{ item }`; create returns 201 `{ item, impact? }`; update returns `{ item, impact? }`; delete returns 204 with no body. `impact` is always present on resources that can touch rosters and is `[]` when no roster is touched. Pods and process types return `{ item }` only.
 - JSON body limit 100 KB; maximum 500 changes per `PATCH /entries`.
 - Only `application/json` accepted for JSON mutations (415 `UNSUPPORTED_MEDIA_TYPE` otherwise — add to the error table if implemented; simple choice: 400 `VALIDATION_ERROR`).
 - No CORS headers (same-origin only).
@@ -220,10 +223,14 @@ Style: REST, JSON, base path `/api/v1`. Zod validation on every input at the bou
 
 `pods`, `employees`, `brands`, `process-types`, `processes`, `calendars` (create/update includes the 7 day rows; `PATCH` replaces the day set), `requirement-overrides`, `assignments`, `holidays`, `leaves`, `comp-offs`, `unavailability`, `settings` (`GET` returns all, `PUT` accepts a partial object of keys and validates all).
 
-For each: `GET /` (list), `POST /` (create → 201), `GET /{id}`, `PATCH /{id}`, `DELETE /{id}` (204; only if unreferenced, else 409). Special cases:
-- `DELETE /employees/{id}` only when unreferenced; otherwise use `PATCH { is_active: false }`.
-- `PATCH /employees/{id}` with `is_active: false` runs the deactivation flow and returns `{ employee, impact }`.
-- `PUT /settings` and `PATCH /employees/{id}` (policy/preferences), processes, calendars, overrides, assignments, holidays return `{ item..., impact }` where `impact` is present when existing rosters are touched (array per month).
+For each: `GET /` (list `{ items, nextCursor }`), `POST /` (create → 201), `GET /{id}` (`{ item }`), `PATCH /{id}`, `DELETE /{id}` (204; only if unreferenced, else 409). Special cases:
+- `DELETE /employees/{id}` only when unreferenced; otherwise use `PATCH { isActive: false }`.
+- `PATCH /employees/{id}` with `isActive: false` runs the deactivation flow and returns `{ item: employee, impact }`.
+- Create and update return `{ item, impact }` for employees, brands, processes, calendars, requirement overrides, assignments, holidays and settings (`PUT /settings` returns `{ item: settings, impact }`). `impact` is always present on these resources and is `[]` when no existing roster is touched.
+- `impact` shape: `{ month, impact }[]`, one entry per touched roster month, sorted by month; each `impact` is the report in `DOMAIN_RULES.md` section 10.
+- Pods and process types return `{ item }` only (they do not touch rosters).
+- Touched-month rules: name-only edits (pod, brand, process type, process, calendar or employee name/code/notes) touch no roster. Scheduling fields (employee policy/preferences/quota, brand/process active flag, process brand/calendar/min staff/shift, calendar days or holiday behaviour, override fields, assignment fields, holiday date, scheduling settings except `timezone` and `suggestionsPerConflict`, and employee deactivation) touch the affected months: all existing rosters, or only the month of a date for a DATE override or holiday change.
+- Audit: a saved change writes one audit entry per touched roster; a change that touches no roster writes no audit row (only `DEMO_RESET` uses a null `roster_id`).
 - `GET /brands/{id}/processes` optional filter shortcut; otherwise use `GET /processes?brandId=`.
 
 ### 7.3 Roster operations
@@ -232,7 +239,7 @@ For each: `GET /` (list), `POST /` (create → 201), `GET /{id}`, `PATCH /{id}`,
 
 | Method and path | Purpose |
 |---|---|
-| `GET /rosters` | List existing roster months: `[{ month, status, revision, generatedAt, publishedAt }]` |
+| `GET /rosters` | List existing roster months: `{ items: [{ month, status, revision, generatedAt, publishedAt }], nextCursor }` (default order by month) |
 | `POST /rosters/generate` | Body: `{ month, mode, window?: { from, to, employeeIds? }, expectedRevision?: number }`. `expectedRevision` is required when a roster already exists for the month and must be omitted otherwise. Returns `{ roster, entries, covers, coverage, conflicts, summary }`. Creates the roster (`DRAFT`, revision 1) or replaces its contents (revision + 1). |
 | `GET /rosters/{month}` | Full read model: `{ roster, entries, covers, coverage, conflicts }`. Filters: `podId`, `brandId`, `processId`, `employeeId`, `date`, `severity`; filters narrow the returned data, not validation. Returns 404 if no roster exists for the month. |
 | `PATCH /rosters/{month}/entries` | Body: `{ expectedRevision, changes: [{ employeeId, date, status: "WORKING"\|"WEEKLY_OFF" }] }` (1–500 changes). Returns `{ revision, entries, delta, conflicts }`. All-or-nothing on `LOCKED_ENTRY`. |

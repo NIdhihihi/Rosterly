@@ -6,6 +6,110 @@
 
 ---
 
+## 2026-12-20 — TASK-047 integration tests
+
+**Done**
+- Added `tests/setup/integration.ts`: guarded test-database bootstrap (`assertTestDatabase` from `tests/setup/db.ts`), forced `APP_ENV=test` for every integration run, env setup for the test URL, table clearing, seed helpers (`seedSeedDataset`, `seedMinimalConfig`), request/params/JSON helpers, `expectApiError`, `setDemoResetEnv`, `resetEnvForTests`; DB-backed suites use `describeDb` (`describe.skipIf(!dbTestsEnabled)`) so they skip cleanly without `TEST_DATABASE_URL`.
+- Added `tests/integration/api-conventions.test.ts` (no DB): TC-29 error shape, request id, no-store, 404/405; TC-47 input validation; TC-49 hardening (content type, 100 KB limit, 500-change limit, no CORS, OPTIONS 405); SEC-01 security headers via `next.config`; SEC-09 live health.
+- Added `tests/integration/config-api.test.ts` (DB): TC-22 CRUD, TC-47 config validation, TC-45 duplicates/FK restrict, TC-48 deactivation, TC-23 add data through the API.
+- Added `tests/integration/roster-api.test.ts` (DB): TC-31 seed baseline via API, TC-19 publish gate/unpublish, TC-18 manual edit/locked 422/covers, TC-25 leave approve/reject/delete and multi-month with config change, TC-44 revert scope, TC-40 revision lock, TC-46 audit order/cursor/405, TC-27 suggestions and apply, SEC-06 CSV export.
+- Added `tests/integration/impact-api.test.ts` (DB): TC-24 preview writes nothing and TC-26 verdicts (BREACHED, MAINTAINED, DEGRADED, already AT_MINIMUM, unaffected brand).
+- Added `tests/integration/demo-reset.test.ts` (DB): TC-34 reset disabled/token/dataset/data replacement/audit/cooldown, SEC-04 reset limit, hashed keys, test-env bypass and 21st heavy call 429 with `Retry-After`, SEC-09 `/api/health`.
+- CI: added a `prisma migrate deploy` step against `TEST_DATABASE_URL` before the integration tests.
+- Docs: `TASKS.md` marks TASK-047 done and moves the next task to TASK-050; `AGENTS.md` start task updated.
+
+**Fixes from the live test-DB run**
+- `src/repositories/transaction.ts`: `pg_advisory_xact_lock` under Prisma 7 + `@prisma/adapter-pg` failed with "Failed to deserialize column of type 'void'". The query now casts to text (`SELECT pg_advisory_xact_lock(<key>)::text AS lock`).
+- `vitest.config.mts`: `fileParallelism: false`, `testTimeout: 180_000`, `hookTimeout: 120_000` for the slow remote test database.
+- `tests/setup/integration.ts`: one `TRUNCATE ... CASCADE` for reset, batched seed inserts, and a distinct `application_name` per test process so the env guard still sees a different connection string.
+- `tests/integration/roster-api.test.ts`: item routes now used for leaf GET/PATCH/DELETE (was hitting the collection route and getting 405); TC-25 expects `INFEASIBLE_REQUIREMENT` when the minimum exceeds the active regular assignees.
+- `tests/integration/demo-reset.test.ts`: SEC-04 heavy-limit test uses one real validate call plus fast invalid-month calls so it stays inside one fixed minute on the slow remote database.
+
+**Checks**
+- `npx prettier --write` on the new and changed files.
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npm run test:unit` passed: 14 files, 63 tests.
+- `npm run test:integration` against the remote `app_test` database passed: 6 files, 45 tests, 0 skipped (about 18 minutes).
+- `npm run build` passed.
+
+**Not done / not checked**
+- The suites need `TEST_DATABASE_URL` (database name ends in `_test`, migrations applied with `npx prisma migrate deploy`). Without it the DB-backed suites skip.
+- This covers backend and API scope only. UI, E2E, SEC-07/08 and TC-35/TC-36 stay in later phases.
+
+**Next unchecked task:** TASK-050 — Design tokens, base components and `/design` page.
+
+## 2026-12-19 — TASK-042…TASK-046 availability, rosters, export, demo reset
+
+**Done**
+- TASK-042: added strict availability schemas (`src/types/availability.ts`) and `src/services/availabilityService.ts` for leaves, comp-offs and unavailability. Create/update return `{ item, impact }`; delete recomputes rosters and returns 204. Only APPROVED leave/comp-off changes touch rosters; unavailability always touches its date. Duplicate comp-off (non-cancelled) and unavailability return 409; unknown employee or bad leave dates return 400.
+- TASK-043: added `src/types/roster.ts`, `src/services/rosterService.ts` and `src/services/impactService.ts`, plus thin routes under `src/app/api/v1/rosters/*` and `/api/v1/impact-preview`:
+  - `GET /rosters` (envelope `{ items, nextCursor }`, month order), `POST /rosters/generate` (all modes, `expectedRevision` rules, no active employees → 400, audit, revision + 1), `GET /rosters/{month}` with `podId`/`brandId`/`processId`/`employeeId`/`date`/`severity` filters.
+  - `PATCH /rosters/{month}/entries` (1–500 changes, all-or-nothing 422 `LOCKED_ENTRY`, delta of conflicts, DRAFT, revision + 1, audit), `POST .../covers` and `DELETE .../covers/{coverId}` (row 4 cover-only handling, `expectedRevision`).
+  - `POST .../validate`, `POST .../publish` (422 `ROSTER_NOT_PUBLISHABLE` with non-rollup errors), `POST .../unpublish` (409 when not published), `GET .../conflicts/{conflictId}/suggestions`, `GET .../audit` (newest first, cursor).
+  - `POST /impact-preview` supports all 17 change types from `DOMAIN_RULES.md` section 10 in memory, with no writes.
+  - `handleApi` now supports heavy rate-limit bucket and skip options; generate, validate and impact preview use the `heavy` bucket.
+- TASK-044: `GET /rosters/{month}/export?type=roster|conflicts&format=csv` with RFC 4180 quoting, formula neutralisation, control-character stripping and safe headers (`text/csv`, attachment filename from month, `no-store`, `nosniff`).
+- TASK-045: `POST /api/admin/demo-reset` (disabled → 403, bearer token checked with hashed constant-time compare, reset rate limit and 60 s cooldown, advisory lock, one transaction, `DEMO_RESET` audit row with null roster) and `scripts/demo-reset.ts` (`npm run demo:reset`). Canonical seed data moved to `src/data/seedDataset.ts`; `seed/seed-dataset.ts` re-exports it (services cannot import `seed/` under the layer lint rules).
+- TASK-046: `applyChange` now runs `REPAIR_WINDOW` over the affected dates of each touched roster and persists the result when `autoRepairOnInputChange` is true; impact is computed against the repaired state and the audit payload marks `autoRepaired`.
+- Docs updated: `TASKS.md`, `ARCHITECTURE.md` (`GET /rosters` envelope, seed data location), `DOMAIN_RULES.md` (preview payload ids), `AGENTS.md`.
+
+**Checks**
+- `npx prettier --write` on the new and changed source files passed.
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed. Full `npm run lint` was not re-run; it still fails only on the pre-existing `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs`.
+- `npm run test:unit` passed: 14 files, 63 tests.
+- `npm run build` passed; all new routes are present under `/api/v1/rosters/*`, `/api/v1/impact-preview` and `/api/admin/demo-reset`.
+
+**Not done / not checked**
+- TASK-047 integration tests are not written and no endpoint was run against a seeded database (no `TEST_DATABASE_URL` or database mutation was used here).
+- `GET /rosters/{month}` returns entry/cover ids from the stored rows; response shapes were checked by typecheck and build only, not by a live request.
+
+**Next unchecked task:** TASK-047 — Integration tests for every endpoint.
+
+## 2026-12-19 — TASK-041 configuration endpoints
+
+**Done**
+- Applied option A to the open decisions and the matching docs (`ARCHITECTURE.md`, `DOMAIN_RULES.md`, `TEST_PLAN.md`, `ASSUMPTIONS.md`): safe id pattern for seed ids and UUIDs; response envelopes `{ item }` / `{ item, impact }`; `impact: { month, impact }[]` (empty when no roster is touched); name-only edits touch no roster; no audit row when no roster is touched.
+- Added strict Zod schemas for every configuration resource in `src/types/config.ts`, plus an `IdSchema` in `src/types/common.ts`.
+- Rewrote `src/services/configService.ts` with `getCollection`, `getConfigItem`, `createConfigItem`, `updateConfigItem`, `deleteConfigItem`, `putSettings`; added `src/services/configLoader.ts` and `src/services/changeApplier.ts`.
+- Implemented the shared ChangeApplier flow: recompute INPUT_LOCKED entries, row 4 cover-only status, validate/impact report (baseline vs hypothetical), employee deactivation cleanup and lead block, revert PUBLISHED rosters to DRAFT with revision + 1, write one audit entry per touched roster, and apply the touched-month rules.
+- Added repository helpers for all-row reads and optional transaction clients (`RepoClient`), plus the missing `findAll*` helpers and `findRosterById`.
+- Added thin `/api/v1/{resource}` and `/api/v1/{resource}/{id}` route handlers with the shared `handleApi` wrapper (request id, rate limit, error mapping, no-store) and 405 responses with `Allow`.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed. Full `npm run lint` and `npm run format:check` still fail only on `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs`, which is outside the project changes.
+- `npm run test:unit` passed: 14 files, 63 tests.
+- `npm run build` passed.
+- Dev server smoke on `127.0.0.1:3010`: invalid id → 400, `DELETE /api/v1/brands` → 405 with `Allow: GET, POST`, non-JSON content type → 400, unknown resource → 404, `limit=0` → 400, bad settings key → 400, empty local DB list and settings checks behaved as expected (`GET /api/v1/brands` → 200 `{ items: [], nextCursor: null }`; settings read on the unseeded local DB → 500 invalid stored settings).
+
+**Not done / not checked**
+- Mutations were not run against a seeded database; the local `.env.local` database is empty and the test database was not changed.
+- Integration tests TC-22, TC-23, TC-25, TC-45 and TC-48 are written in TASK-047 against the test database.
+- `autoRepairOnInputChange` repair after saved changes is TASK-046.
+
+**Next unchecked task:** TASK-042 — Availability endpoints.
+
+## 2026-12-18 — TASK-040 API conventions
+
+**Done**
+- Added shared strict Zod schemas in `src/types/common.ts` (month, date, UUID, weekday, allocation, min staff, quota, limit, cursor, string lengths, pagination query with sort allowlist) and re-exported from `src/types/index.ts`.
+- Added cursor pagination helpers in `src/lib/pagination.ts` (`encodeCursor`, `decodeCursor`, `parseLimit`) with malformed-cursor → 400 `VALIDATION_ERROR`.
+- Extended `src/lib/http.ts` with `requireJsonContentType`, `methodNotAllowedResponse` (405 with `Allow`) and `notFoundResponse` (404 standard shape).
+- Added optional-catch-all `src/app/api/[[...path]]/route.ts` so unknown `/api/*` routes return the standard 404 shape.
+- Added `src/proxy.ts` (Next.js 16 proxy convention) enforcing `application/json` content type on POST/PATCH/PUT mutations with a standard 400 response.
+
+**Checks**
+- `npm run typecheck`, `npm run lint`, `npm run test:unit` (14 files, 63 tests) and `npm run build` passed.
+- Manual smoke: unknown API route → 404 standard shape; wrong content type → 400; health route still 200.
+
+**Not done / not checked**
+- 405 for a wrong method on a known route relies on each route exporting a handler using `methodNotAllowedResponse`; global enforcement is not possible in the App Router without per-route exports. Routes in TASK-041…TASK-043 will use the helper.
+- Integration tests TC-29/TC-47/TC-49 are written in TASK-047.
+
+**Next unchecked task:** TASK-041 — Configuration endpoints.
+
 ## 2026-12-18 — Pre-Phase 4 docs sync and repository gap fixes
 
 **Done**

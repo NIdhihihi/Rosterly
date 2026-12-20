@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface BrandCreateData {
   name: string;
@@ -6,26 +6,26 @@ export interface BrandCreateData {
   notes?: string | null;
 }
 
-export async function findBrandByName(name: string) {
-  return getPrisma().brand.findUnique({ where: { name } });
+export async function findBrandByName(name: string, client?: RepoClient) {
+  return resolveClient(client).brand.findUnique({ where: { name } });
 }
 
-export async function findBrandById(id: string) {
-  return getPrisma().brand.findUnique({ where: { id } });
+export async function findBrandById(id: string, client?: RepoClient) {
+  return resolveClient(client).brand.findUnique({ where: { id } });
 }
 
-export async function findAllBrands() {
-  return getPrisma().brand.findMany({ where: { isActive: true } });
+export async function findAllBrands(client?: RepoClient) {
+  return resolveClient(client).brand.findMany();
 }
 
-export async function createBrand(data: BrandCreateData) {
-  return getPrisma().brand.create({ data });
+export async function createBrand(data: BrandCreateData, client?: RepoClient) {
+  return resolveClient(client).brand.create({ data });
 }
 
-export async function updateBrand(id: string, data: Partial<BrandCreateData>) {
-  return getPrisma().brand.update({ where: { id }, data });
+export async function updateBrand(id: string, data: Partial<BrandCreateData>, client?: RepoClient) {
+  return resolveClient(client).brand.update({ where: { id }, data });
 }
 
-export async function deleteBrand(id: string) {
-  return getPrisma().brand.delete({ where: { id } });
+export async function deleteBrand(id: string, client?: RepoClient) {
+  return resolveClient(client).brand.delete({ where: { id } });
 }

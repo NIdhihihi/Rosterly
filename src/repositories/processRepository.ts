@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface ProcessCreateData {
   brand: string;
@@ -14,26 +14,34 @@ export interface ProcessCreateData {
   isActive?: boolean;
 }
 
-export async function findProcessById(id: string) {
-  return getPrisma().process.findUnique({ where: { id } });
+export async function findProcessById(id: string, client?: RepoClient) {
+  return resolveClient(client).process.findUnique({ where: { id } });
 }
 
-export async function findProcessByBrandAndName(brandId: string, name: string) {
-  return getPrisma().process.findUnique({ where: { brandId_name: { brandId, name } } });
+export async function findProcessByBrandAndName(
+  brandId: string,
+  name: string,
+  client?: RepoClient,
+) {
+  return resolveClient(client).process.findUnique({ where: { brandId_name: { brandId, name } } });
 }
 
-export async function findAllProcesses() {
-  return getPrisma().process.findMany({ where: { isActive: true } });
+export async function findAllProcesses(client?: RepoClient) {
+  return resolveClient(client).process.findMany();
 }
 
-export async function createProcess(data: ProcessCreateData) {
-  return getPrisma().process.create({ data });
+export async function createProcess(data: ProcessCreateData, client?: RepoClient) {
+  return resolveClient(client).process.create({ data });
 }
 
-export async function updateProcess(id: string, data: Partial<ProcessCreateData>) {
-  return getPrisma().process.update({ where: { id }, data });
+export async function updateProcess(
+  id: string,
+  data: Partial<ProcessCreateData>,
+  client?: RepoClient,
+) {
+  return resolveClient(client).process.update({ where: { id }, data });
 }
 
-export async function deleteProcess(id: string) {
-  return getPrisma().process.delete({ where: { id } });
+export async function deleteProcess(id: string, client?: RepoClient) {
+  return resolveClient(client).process.delete({ where: { id } });
 }

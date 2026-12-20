@@ -9,5 +9,10 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // The DB-backed integration suites share one test database and clear tables.
+    fileParallelism: false,
+    // Integration tests run against a hosted test database with network latency.
+    testTimeout: 180_000,
+    hookTimeout: 120_000,
   },
 });

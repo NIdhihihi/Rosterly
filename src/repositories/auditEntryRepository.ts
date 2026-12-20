@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface AuditEntryCreateData {
   roster?: string | null;
@@ -9,19 +9,19 @@ export interface AuditEntryCreateData {
   actor: string;
 }
 
-export async function findAuditEntryById(id: string) {
-  return getPrisma().auditEntry.findUnique({ where: { id } });
+export async function findAuditEntryById(id: string, client?: RepoClient) {
+  return resolveClient(client).auditEntry.findUnique({ where: { id } });
 }
 
-export async function findAuditEntriesByRosterId(rosterId: string) {
-  return getPrisma().auditEntry.findMany({ where: { rosterId } });
+export async function findAuditEntriesByRosterId(rosterId: string, client?: RepoClient) {
+  return resolveClient(client).auditEntry.findMany({ where: { rosterId } });
 }
 
-export async function findAllAuditEntries() {
-  return getPrisma().auditEntry.findMany();
+export async function findAllAuditEntries(client?: RepoClient) {
+  return resolveClient(client).auditEntry.findMany();
 }
 
 // Append-only: no update or delete functions exist for audit entries.
-export async function createAuditEntry(data: AuditEntryCreateData) {
-  return getPrisma().auditEntry.create({ data });
+export async function createAuditEntry(data: AuditEntryCreateData, client?: RepoClient) {
+  return resolveClient(client).auditEntry.create({ data });
 }

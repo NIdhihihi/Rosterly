@@ -1,4 +1,4 @@
-import { getPrisma } from './prisma';
+import { resolveClient, type RepoClient } from './transaction';
 
 export interface AssignmentCreateData {
   employee: string;
@@ -9,26 +9,34 @@ export interface AssignmentCreateData {
   isBackupOnly?: boolean;
 }
 
-export async function findAssignmentById(id: string) {
-  return getPrisma().assignment.findUnique({ where: { id } });
+export async function findAssignmentById(id: string, client?: RepoClient) {
+  return resolveClient(client).assignment.findUnique({ where: { id } });
 }
 
-export async function findAssignmentsByEmployeeId(employeeId: string) {
-  return getPrisma().assignment.findMany({ where: { employeeId } });
+export async function findAssignmentsByEmployeeId(employeeId: string, client?: RepoClient) {
+  return resolveClient(client).assignment.findMany({ where: { employeeId } });
 }
 
-export async function findAssignmentsByProcessId(processId: string) {
-  return getPrisma().assignment.findMany({ where: { processId } });
+export async function findAssignmentsByProcessId(processId: string, client?: RepoClient) {
+  return resolveClient(client).assignment.findMany({ where: { processId } });
 }
 
-export async function createAssignment(data: AssignmentCreateData) {
-  return getPrisma().assignment.create({ data });
+export async function findAllAssignments(client?: RepoClient) {
+  return resolveClient(client).assignment.findMany();
 }
 
-export async function updateAssignment(id: string, data: Partial<AssignmentCreateData>) {
-  return getPrisma().assignment.update({ where: { id }, data });
+export async function createAssignment(data: AssignmentCreateData, client?: RepoClient) {
+  return resolveClient(client).assignment.create({ data });
 }
 
-export async function deleteAssignment(id: string) {
-  return getPrisma().assignment.delete({ where: { id } });
+export async function updateAssignment(
+  id: string,
+  data: Partial<AssignmentCreateData>,
+  client?: RepoClient,
+) {
+  return resolveClient(client).assignment.update({ where: { id }, data });
+}
+
+export async function deleteAssignment(id: string, client?: RepoClient) {
+  return resolveClient(client).assignment.delete({ where: { id } });
 }

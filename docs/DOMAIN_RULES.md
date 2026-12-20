@@ -287,7 +287,7 @@ If neither works, no off is placed and a `WEEKLY_OFF_QUOTA_VIOLATION` ERROR is r
 | `CALENDAR_PROFILE_UPDATE` | profile holiday behaviour and/or weekday flags |
 | `HOLIDAY_ADD`, `HOLIDAY_REMOVE` | holiday record |
 
-`POST /impact-preview` body: `{ month: "YYYY-MM", change: { type, payload } }` where `payload` is the same shape as the matching create/update request body. Preview builds the hypothetical state in memory, validates baseline and hypothetical, and returns the impact report. It writes nothing, including no audit entry.
+`POST /impact-preview` body: `{ month: "YYYY-MM", change: { type, payload } }` where `payload` is the same shape as the matching create/update request body. For `*_UPDATE` and `*_REMOVE` preview types, `payload` also carries the existing record `id`; `HOLIDAY_REMOVE` carries `date`; `EMPLOYEE_DEACTIVATE` carries `employeeId`. Preview builds the hypothetical state in memory, validates baseline and hypothetical, and returns the impact report. It writes nothing, including no audit entry.
 
 **Impact report** = `{ added: Conflict[], removed: Conflict[], unchangedCount: number, perBrandVerdicts: { brandId, brandName, verdict, reasons: { processId, date, before, after }[] }[], crossBrand: { date, employeeId, brandIds }[] }`.
 
@@ -301,12 +301,14 @@ A brand not affected by the change has verdict `MAINTAINED` and empty `reasons` 
 **When an input or configuration change is saved** (through the normal CRUD endpoints; covers leaves, comp-offs, unavailability, holidays, assignments, employee deactivation, processes, brands, process types, calendar profiles, requirement overrides and settings):
 1. Affected INPUT_LOCKED entries are recomputed for every existing roster month the change touches.
 2. The whole touched roster is validated.
-3. An impact report is returned in the response (`impact` field) for touched months (for multi-month changes, one entry per month).
+3. An impact report is returned in the response as `impact: { month, impact }[]` for touched months (empty array when no roster is touched).
 4. A `PUBLISHED` roster in a touched month reverts to `DRAFT` with `revision + 1`.
 5. A change with no affected roster date returns an empty report and touches no roster status or revision. (A-05)
 6. If `autoRepairOnInputChange` is true, a `REPAIR_WINDOW` run follows automatically for the affected dates of each touched month; otherwise repair is manager-triggered.
 
-**Touched month definition:** a month is touched when at least one existing roster entry, requirement or cover in it can differ between baseline and hypothetical state. Settings changes that affect scheduling (everything except `timezone` and `suggestionsPerConflict`) re-evaluate every existing roster month.
+**Touched month definition:** a month is touched when at least one existing roster entry, requirement or cover in it can differ between baseline and hypothetical state. Name-only edits (pod, brand, process type, process, calendar or employee name/code/notes) touch no roster. Settings changes that affect scheduling (everything except `timezone` and `suggestionsPerConflict`) re-evaluate every existing roster month.
+
+**Audit rule:** a saved change writes one audit entry per touched roster. A save that touches no roster writes no audit row.
 
 **Employee deactivation (A-09):**
 - An employee who is the active lead of an active pod cannot be deactivated until another active employee is set as that pod's lead → 409 `CONFLICT` with a clear message.
