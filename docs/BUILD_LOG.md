@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-12-20 — TASK-051 app shell, demo banner, navigation, month selector, dashboard
+
+**Done**
+- Added `src/lib/date.ts` with `todayIn(timezone)` and UTC-noon helpers (`formatUtcDate`, `parseUtcDate`, `addDays`, `monthOf`, `firstDayOfMonth`, `lastDayOfMonth`, `daysInMonth`, `weekdayOf`, `formatDateLabel`). Unit tests in `tests/unit/lib/date.test.ts`.
+- Added the app shell: route group `src/app/(app)/` with `layout.tsx` rendering `src/components/shell/app-shell.tsx`. The shell has the permanent demo banner, top bar (product name, month selector, help link), collapsible sidebar navigation, mobile bottom tab bar, skip link, 409 reload dialog and 429 banner. The 409/429 triggers use a window event bus (`rosterly:reload`, `rosterly:ratelimit`).
+- Month selector lists existing roster months from `GET /api/v1/rosters` and a "Choose another month" picker (any `YYYY-MM` in range); selecting a month navigates to `/rosters/{month}`.
+- Dashboard at `/` (`src/components/dashboard/dashboard.tsx`) shows severity cards, "Coverage on today" table, blocking conflicts and an empty state with a "Try this" card when no roster exists. Handles loading, error and 404 states.
+- Added minimal placeholder pages for `/rosters/[month]`, `/rosters/[month]/conflicts`, `/rosters/[month]/changes` and `/configure/team` so navigation does not 404 before their tasks.
+- Moved `src/app/page.tsx` into `src/app/(app)/page.tsx`. `/design` stays outside the shell and keeps its dev-only 404 gate (verified: 404 on a production server, 200 in dev).
+- Component tests: `tests/unit/components/shell.test.tsx` (banner, nav, month selector load, 409 dialog, 429 banner) with a mocked `next/navigation`.
+- Docs: `TASKS.md` marks TASK-051 done and moves the next task to TASK-052; `AGENTS.md` start task updated.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npm run test:unit` passed: 21 files, 104 tests (8 new date tests, 5 new shell tests).
+- `npm run build` passed; routes `/`, `/design`, `/rosters/[month]`, `/configure/team` present.
+- Viewed `/` in the browser at dev: banner, top bar, month selector dropdown, empty-state dashboard and "Try this" card render; month selector opens and shows "No rosters yet" plus the month picker. `/design` renders the gallery.
+- Production server: `/design` returns 404, `/` returns 200.
+
+**Not done / not checked**
+- Real hover/Tab pass on the new shell was not done.
+- The dashboard's populated state (with seed data) was not viewed because the dev database has no roster; only the empty state was checked.
+- Roster, conflicts, changes and configure pages are placeholders until TASK-060/TASK-063/TASK-065/TASK-052.
+
+**Next unchecked task:** TASK-052 — Team and pods screens.
+
+---
+
 ## 2026-12-20 — TASK-050 design tokens, base components and `/design`
 
 **Done**

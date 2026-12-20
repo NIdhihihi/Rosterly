@@ -3,7 +3,7 @@
 > Work one task at a time: Understand → Plan → Implement → Test → Review → Commit → Update docs.
 > Tags: **[M]** must, **[S]** should, **[C]** could (see `docs/PRD.md`).
 > Requirement ids refer to the PRD; test ids to `docs/TEST_PLAN.md`. Done = `RULES.md` section 13.
-> Phases 0–4 and TASK-050 are complete. Next unchecked task: **TASK-051** (Phase 5 — UI foundation).
+> Phases 0–4, TASK-050 and TASK-051 are complete. Next unchecked task: **TASK-052** (Phase 5 — UI foundation).
 
 ## Schedule (historical plan from the Wed 16 Dec 2026 start; Phases 0–3 are done)
 
@@ -61,7 +61,7 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 
 ## Phase 5 — UI foundation
 - [x] **TASK-050 [M]** Design tokens, base components, `/design` page showing all states, component tests with Testing Library. (`docs/DESIGN.md`)
-- [ ] **TASK-051 [M]** App shell, demo banner, navigation, month selector (existing months + any month), dashboard, error/empty states, 409 reload dialog, 429 banner.
+- [x] **TASK-051 [M]** App shell, demo banner, navigation, month selector (existing months + any month), dashboard, error/empty states, 409 reload dialog, 429 banner.
 - [ ] **TASK-052 [M]** Team and pods screens. (A2, A5, B6, O2)
 - [ ] **TASK-053 [M]** Brands, processes, assignments screens. (A3, A4, A6, A8)
 - [ ] **TASK-054 [M]** Rules screens: calendar profiles, holidays, requirement overrides, settings. (B1–B5)
