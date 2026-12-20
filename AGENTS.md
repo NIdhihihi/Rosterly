@@ -15,7 +15,7 @@ This file tells you where to start and what not to break. The detailed rules are
 
 ## What to build now
 
-Follow `docs/TASKS.md`. Phases 0–4, TASK-050 and TASK-051 are done (documents, tooling, schema and seed, pure domain engine, services and API tests, design system, app shell). Start at **TASK-053** in Phase 5.
+Follow `docs/TASKS.md`. Phases 0–5 are done (documents, tooling, schema and seed, pure domain engine, services and API tests, design system, app shell, all configuration screens). Start at **TASK-060** in Phase 6.
 The target is a deployed, working app before the expected submission deadline on **Fri 18 Dec 2026 morning** (owner deadline recorded in `docs/ASSUMPTIONS.md` A-13). If time slips, apply the cut order in `PRD.md` section 5 and say what was cut.
 
 ## Non-negotiables (the usual agent mistakes)

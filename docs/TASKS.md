@@ -63,9 +63,9 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-050 [M]** Design tokens, base components, `/design` page showing all states, component tests with Testing Library. (`docs/DESIGN.md`)
 - [x] **TASK-051 [M]** App shell, demo banner, navigation, month selector (existing months + any month), dashboard, error/empty states, 409 reload dialog, 429 banner.
 - [x] **TASK-052 [M]** Team and pods screens. (A2, A5, B6, O2)
-- [ ] **TASK-053 [M]** Brands, processes, assignments screens. (A3, A4, A6, A8)
-- [ ] **TASK-054 [M]** Rules screens: calendar profiles, holidays, requirement overrides, settings. (B1–B5)
-- [ ] **TASK-055 [M]** Availability screens with approval status and impact preview. (W3, F4)
+- [x] **TASK-053 [M]** Brands, processes, assignments screens. (A3, A4, A6, A8)
+- [x] **TASK-054 [M]** Rules screens: calendar profiles, holidays, requirement overrides, settings. (B1–B5)
+- [x] **TASK-055 [M]** Availability screens with approval status and impact preview. (W3, F4)
 
 ## Phase 6 — Roster experience
 - [ ] **TASK-060 [M]** Roster grid with generate dialog, result summary, company-wide view. (E1, C3)

@@ -6,6 +6,67 @@
 
 ---
 
+## 2026-12-20 — TASK-055 availability screens
+
+**Done**
+- Added `src/components/config/availability-screen.tsx`: tabs for Leaves, Comp-offs, Unavailability. Leave form with employee/from/to/status/reason and Preview impact button. Status actions (approve/reject/cancel) with impact banner. Comp-off and unavailability forms. Only approved leaves show "Affects roster".
+- Added route `/configure/availability`.
+- Added component smoke test (2 tests).
+- Docs: `TASKS.md` marks TASK-055 done; `AGENTS.md` start task updated to TASK-060.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npx vitest run` (availability test) passed: 2 tests.
+- `npm run build` passed; route present.
+
+**Next unchecked task:** TASK-060 — Roster grid.
+
+---
+
+## 2026-12-20 — TASK-054 rules screens
+
+**Done**
+- Added `src/components/config/calendars-screen.tsx`: calendar profiles table with 7-day operating toggle, holiday behaviour selector, computed sentence; holidays table with add/delete.
+- Added `src/components/config/overrides-screen.tsx`: overrides table (process, brand, scope, date/weekday, operates, min staff, reason) with filters and new/edit drawer.
+- Added `src/components/config/settings-screen.tsx`: single form for all 9 settings keys with save and impact banner.
+- Added routes `/configure/calendars`, `/configure/overrides`, `/configure/settings`.
+- Added component smoke tests (5 tests).
+- Docs: `TASKS.md` marks TASK-054 done; `AGENTS.md` start task updated to TASK-055.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npx vitest run` (calendars, overrides, settings tests) passed: 5 tests.
+- `npm run build` passed; routes present.
+
+**Next unchecked task:** TASK-055 — Availability screens.
+
+---
+
+## 2026-12-20 — TASK-053 brands, processes, assignments screens
+
+**Done**
+- Added `src/components/config/brands-screen.tsx`: process types (small table + new/edit drawer), brands table (name, notes, status) with new/edit drawer, processes table (brand filter, name, brand, type, calendar, min staff, shift, status) with new/edit drawer. Process form: brand, process type, name, calendar profile, min staff, shift start/end, active.
+- Added `src/components/config/assignments-screen.tsx`: assignments table (employee, pod, process, brand, allocation, backup-only) with brand and pod filters, new/edit drawer, remove confirm. Live hint when overlapping allocations exceed 100%.
+- Updated `src/app/(app)/configure/brands/page.tsx` and `src/app/(app)/configure/assignments/page.tsx` to render the screens.
+- Added `tests/unit/components/brands.test.tsx` (2 tests) and `tests/unit/components/assignments.test.tsx` (2 tests).
+- Docs: `TASKS.md` marks TASK-053 done; `AGENTS.md` start task updated to TASK-054.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npx eslint src tests` passed.
+- `npx vitest run` (brands + assignments tests) passed: 4 tests.
+- `npm run build` passed; routes `/configure/brands` and `/configure/assignments` present.
+- Viewed `/configure/brands` and `/configure/assignments` in the browser against the seeded test DB: both render with data; brand create/delete verified via API.
+
+**Not done / not checked**
+- Full CRUD in the browser UI (drawers save) was not exercised end to end.
+
+**Next unchecked task:** TASK-054 — Rules screens.
+
+---
+
 ## 2026-12-20 — TASK-052 team and pods screens
 
 **Done**
