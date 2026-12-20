@@ -1,9 +1,17 @@
-export default async function RosterPage({ params }: { params: Promise<{ month: string }> }) {
+import { RosterScreen } from '@/components/roster/roster-screen';
+
+export default async function RosterPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ month: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { month } = await params;
-  return (
-    <main className="p-6">
-      <h1 className="text-text text-2xl font-semibold">Roster — {month}</h1>
-      <p className="text-muted mt-2 text-sm">Roster grid arrives in Phase 6.</p>
-    </main>
-  );
+  const query = await searchParams;
+  const rawView = typeof query.view === 'string' ? query.view : 'company';
+  const view = ['company', 'pod', 'brand', 'process', 'employee'].includes(rawView)
+    ? (rawView as 'company' | 'pod' | 'brand' | 'process' | 'employee')
+    : 'company';
+  return <RosterScreen month={month} initialView={view} />;
 }

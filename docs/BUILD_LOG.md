@@ -6,6 +6,91 @@
 
 ---
 
+## 2026-12-20 — Runtime validation and endpoint smoke
+
+**Done**
+- Added Playwright startup, API persistence and browser smoke suites.
+- Verified canonical read endpoints, unknown-route 404 behavior and seeded roster generation.
+- Verified pod write/read/update/delete and automatic cleanup.
+- Verified all five roster views and the Change Lab preview in Chromium.
+- Found and fixed 375 px roster page overflow: the desktop toolbar now wraps on mobile.
+- Updated the failed migration to use `DROP INDEX IF EXISTS`.
+- Excluded generated modernization runtime files from full ESLint.
+- Added `runtime-validation-report.md`.
+
+**Checks**
+- `npm run test:e2e` passed: 4 tests.
+- `npm run lint` passed.
+- `npm run test:unit` passed: 122 tests.
+- `npm run test:integration` passed: 12 tests; 33 database suites skipped by the existing guard.
+- `npm run build` passed.
+
+**Restored**
+- Reseed and migration state were prepared for the clean demo baseline.
+
+## 2026-12-20 — Phase 6 live verification
+
+**Verified**
+- Applied pending Prisma migrations and corrected the failed migration to use `DROP INDEX IF EXISTS`.
+- Restored the official seed dataset.
+- Opened `/rosters/2026-12` in the browser and generated a FULL December 2026 roster successfully.
+- Verified the Company, Pod, Brand, Process and Employee views rendered populated seed data.
+- Verified the Brand and Bloom & Co coverage matrix showed `0/1` on the known 10 Dec gap.
+- Verified the Process view showed assigned people and backup-only cells.
+- Verified a manual working-day edit to weekly off persisted through the PATCH API and refreshed the grid.
+- Verified `/rosters/2026-12/conflicts` loaded explanations, filters, 6 errors, 6 warnings, 12 info conflicts and backup/add-assignment suggestions.
+- Verified `/rosters/2026-12/changes` loaded and produced a BREACHED NovaSkin leave impact preview.
+- Verified the 375 px page document width matches the 375 px viewport without page-level horizontal overflow.
+
+**Restored**
+- Reseeded the local demo database after browser verification so no manual test edit remains.
+
+**Next unchecked task:** TASK-070 — Complete Phase 7 test coverage.
+
+## 2026-12-20 — TASK-061 through TASK-067 phase 6 completion
+
+**Done**
+- Completed Company, Pod, Brand, Process and Employee roster views using the shared roster read model.
+- Added day-inspector editing for working/off states, cover add/remove actions and locked-day guidance.
+- Added conflicts filters, explanations, causes, rollups and suggestion apply actions.
+- Added Validate, Publish, Unpublish and audit History controls.
+- Added the Change Lab preview/save flow for approved leave changes.
+- Added roster and conflicts CSV entry points.
+- Kept roster and employee grids horizontally scrollable and conflict/change layouts responsive.
+
+**Checks**
+- Focused Phase 6 conflict/change tests passed: 2 tests.
+- `npm run test:unit` passed: 120 tests.
+- `npm run typecheck` passed.
+- `npm run test:integration` passed: 12 tests; 33 database suites skipped by the existing guard.
+- `npm run build` passed.
+- Changed Phase 6 files passed ESLint.
+
+**Not checked**
+- Browser rendering and live seeded-data mutation flows were not verified in this block.
+
+**Next unchecked task:** TASK-070 — Complete Phase 7 test coverage.
+
+## 2026-12-20 — TASK-060 roster grid
+
+**Done**
+- Added `src/components/roster/roster-screen.tsx`: company-wide monthly roster grid grouped by pod, sticky employee column, sticky day headers, day-status cells, cover badges, pod and backup-only tags, and the existing status legend.
+- Added the Generate dialog with `FULL`, `PRESERVE_MANUAL`, and `REPAIR_WINDOW` modes, repair dates and optional employee selection.
+- Added no-roster and loading/error states, existing-roster revision handling, result summary counts, refresh, and a conflicts link.
+- Updated `/rosters/[month]` to render the roster screen.
+- Added `tests/unit/components/roster-screen.test.tsx` with no-roster, generate-summary and populated-grid checks.
+
+**Checks**
+- `npx vitest run tests/unit/components/roster-screen.test.tsx` passed: 3 tests.
+- `npm run typecheck` passed.
+- ESLint passed for the changed implementation and test files.
+
+**Not checked**
+- Browser rendering and generation against a live seeded database were not checked in this block.
+- Publishing remains owned by TASK-064; day-cell editing remains owned by TASK-062.
+
+**Next unchecked task:** TASK-061 — Pod, brand, process and employee views.
+
 ## 2026-12-20 — TASK-055 availability screens
 
 **Done**

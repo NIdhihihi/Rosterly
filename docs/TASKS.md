@@ -68,14 +68,14 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-055 [M]** Availability screens with approval status and impact preview. (W3, F4)
 
 ## Phase 6 — Roster experience
-- [ ] **TASK-060 [M]** Roster grid with generate dialog, result summary, company-wide view. (E1, C3)
-- [ ] **TASK-061 [M]** Pod, brand (coverage matrix + people), process and employee views from the shared read model. (E2–E5) (TC-32)
-- [ ] **TASK-062 [M]** Day inspector and process-day inspector (edit, cover add/remove, locked note, delta). (E6)
-- [ ] **TASK-063 [M]** Conflicts page/panel with explanations, causes, rollup section, filters, suggestions and apply. (W6, D1–D8, C5)
-- [ ] **TASK-064 [M]** Manual edit with live validation delta; publish/unpublish with gate messaging; History (audit) drawer; Validate button. (W7, E7)
-- [ ] **TASK-065 [M]** Change lab: preview, verdict cards, reasons, cross-brand note, save with DRAFT banner, apply suggestions. (F1–F4, W8)
-- [ ] **TASK-066 [S]** CSV export UI. (O8)
-- [ ] **TASK-067 [M]** Responsive and mobile layouts for roster and conflicts (375/768/1440). (DESIGN 8)
+- [x] **TASK-060 [M]** Roster grid with generate dialog, result summary, company-wide view. (E1, C3)
+- [x] **TASK-061 [M]** Pod, brand (coverage matrix + people), process and employee views from the shared read model. (E2–E5) (TC-32)
+- [x] **TASK-062 [M]** Day inspector and process-day inspector (edit, cover add/remove, locked note, delta). (E6)
+- [x] **TASK-063 [M]** Conflicts page/panel with explanations, causes, rollup section, filters, suggestions and apply. (W6, D1–D8, C5)
+- [x] **TASK-064 [M]** Manual edit with live validation delta; publish/unpublish with gate messaging; History (audit) drawer; Validate button. (W7, E7)
+- [x] **TASK-065 [M]** Change lab: preview, verdict cards, reasons, cross-brand note, save with DRAFT banner, apply suggestions. (F1–F4, W8)
+- [x] **TASK-066 [S]** CSV export UI. (O8)
+- [x] **TASK-067 [M]** Responsive and mobile layouts for roster and conflicts (375/768/1440). (DESIGN 8)
 
 ## Phase 7 — Quality
 - [ ] **TASK-070 [M]** Complete tests per `docs/TEST_PLAN.md`: TC-01…TC-49 (domain + API) and SEC-01…SEC-10.

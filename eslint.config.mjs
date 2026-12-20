@@ -31,6 +31,7 @@ const config = [
       'playwright-report/**',
       'test-results/**',
       'src/generated/**',
+      '.github/modernize/.runtime/**',
       'next-env.d.ts',
       '.freebuff/**',
     ],

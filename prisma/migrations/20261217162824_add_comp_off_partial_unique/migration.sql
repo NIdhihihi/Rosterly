@@ -1,2 +1,2 @@
 -- DropIndex
-DROP INDEX "leave_employeeId_endDate_idx";
+DROP INDEX IF EXISTS "leave_employeeId_endDate_idx";
