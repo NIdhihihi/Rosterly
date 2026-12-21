@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, IconButton } from '@/components/ui/button';
 
-describe('TASK-050 Button', () => {
-  it('TASK-050 renders the label and calls onClick', async () => {
+describe('TC-18 Button', () => {
+  it('TC-18 renders the label and calls onClick', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save change</Button>);
@@ -18,7 +18,7 @@ describe('TASK-050 Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('TASK-050 shows a busy state and blocks clicks while loading', async () => {
+  it('TC-18 shows a busy state and blocks clicks while loading', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -35,7 +35,7 @@ describe('TASK-050 Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('TASK-050 does not call onClick when disabled', async () => {
+  it('TC-18 does not call onClick when disabled', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -48,7 +48,7 @@ describe('TASK-050 Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('TASK-050 gives an icon button an accessible name', async () => {
+  it('TC-18 gives an icon button an accessible name', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -63,7 +63,7 @@ describe('TASK-050 Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('TASK-050 keeps its name when the state changes', () => {
+  it('TC-18 keeps its name when the state changes', () => {
     function Wrapper() {
       const [loading, setLoading] = useState(false);
       return (

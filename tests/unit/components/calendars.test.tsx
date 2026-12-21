@@ -20,11 +20,11 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-054 calendars screen', () => {
+describe('TC-22 calendars screen', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('TASK-054 shows empty states when there is no data', async () => {
+  it('TC-22 shows empty states when there is no data', async () => {
     render(<CalendarsScreen />);
     await waitFor(() => {
       expect(screen.getByText('No calendars yet')).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('TASK-054 calendars screen', () => {
     });
   });
 
-  it('TASK-054 opens the new calendar drawer', async () => {
+  it('TC-22 opens the new calendar drawer', async () => {
     const user = userEvent.setup();
     render(<CalendarsScreen />);
     await waitFor(() => expect(screen.getByText('No calendars yet')).toBeInTheDocument());

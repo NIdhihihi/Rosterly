@@ -3,7 +3,7 @@
 > Work one task at a time: Understand → Plan → Implement → Test → Review → Commit → Update docs.
 > Tags: **[M]** must, **[S]** should, **[C]** could (see `docs/PRD.md`).
 > Requirement ids refer to the PRD; test ids to `docs/TEST_PLAN.md`. Done = `RULES.md` section 13.
-> Phases 0–4, TASK-050 and TASK-051 are complete. Next unchecked task: **TASK-052** (Phase 5 — UI foundation).
+> TASK-070 is complete. Next unchecked task: **TASK-071** (Phase 7 — quality).
 
 ## Schedule (historical plan from the Wed 16 Dec 2026 start; Phases 0–3 are done)
 
@@ -78,7 +78,7 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 - [x] **TASK-067 [M]** Responsive and mobile layouts for roster and conflicts (375/768/1440). (DESIGN 8)
 
 ## Phase 7 — Quality
-- [ ] **TASK-070 [M]** Complete tests per `docs/TEST_PLAN.md`: TC-01…TC-49 (domain + API) and SEC-01…SEC-10.
+- [x] **TASK-070 [M]** Complete tests per `docs/TEST_PLAN.md`: TC-01…TC-49 (domain + API) and SEC-01…SEC-10. Audit in `TEST_PLAN.md` section 13; edge fixture, static scans and component TC mapping added. TC-35 deferred to TASK-072; live SEC-01 headers and full built-bundle SEC-02 grep deferred to TASK-071.
 - [ ] **TASK-071 [M]** End-to-end flows E2E-01 … E2E-07.
 - [ ] **TASK-072 [M]** Accessibility pass and axe check. (TC-35)
 - [ ] **TASK-073 [M]** Hardcoding scan and a fresh-session review against `docs/DOMAIN_RULES.md`. (TC-36)

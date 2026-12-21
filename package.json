@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run tests/unit",
+    "test:unit": "vitest run tests/unit tests/static",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate deploy",

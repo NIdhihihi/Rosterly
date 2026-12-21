@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { deriveResourceModel, generate, severityCounts } from '@/domain';
+import {
+  datesInMonth,
+  deriveResourceModel,
+  generate,
+  severityCounts,
+  weekSegments,
+  weekdayIso,
+} from '@/domain';
 import * as dataset from '../../../seed/seed-dataset';
 import { seedConfig, seedInputs } from '../../fixtures/mini';
 
@@ -241,5 +248,79 @@ describe('seed dataset checks', () => {
         (entry) => entry.employeeId === 'emp-003' && entry.date === '2026-12-25',
       )?.status,
     ).toBe('WORKING');
+  });
+
+  it('TC-43 produces the documented baseline, enforces HC-03 per segment, and never moves fixed offs', () => {
+    const config = seedConfig();
+    const inputs = seedInputs();
+    const result = generate(config, inputs, { month: '2026-12', mode: 'FULL' });
+    const errors = result.conflicts.filter(
+      (conflict) => conflict.severity === 'ERROR' && !conflict.isRollup,
+    );
+    expect(errors).toHaveLength(5);
+    expect(new Set(errors.map((conflict) => conflict.code))).toEqual(
+      new Set(['NO_COVERAGE', 'BELOW_MINIMUM', 'INFEASIBLE_REQUIREMENT']),
+    );
+    const infos = result.conflicts.filter(
+      (conflict) => conflict.code === 'SINGLE_POINT_OF_FAILURE',
+    );
+    expect(infos).toHaveLength(12);
+    expect(infos.every((conflict) => conflict.severity === 'INFO')).toBe(true);
+    expect(
+      result.conflicts.some(
+        (conflict) =>
+          conflict.severity === 'ERROR' &&
+          !['NO_COVERAGE', 'BELOW_MINIMUM', 'INFEASIBLE_REQUIREMENT'].includes(conflict.code),
+      ),
+    ).toBe(false);
+
+    const segments = weekSegments(datesInMonth('2026-12'), config.settings.weekStartsOn);
+    const quotaViolations = result.conflicts.filter(
+      (conflict) => conflict.code === 'WEEKLY_OFF_QUOTA_VIOLATION',
+    );
+    for (const employee of config.employees.filter(
+      (item) => item.isActive && item.weeklyOffPolicy === 'FLEXIBLE',
+    )) {
+      const quota = employee.weeklyOffsPerWeek ?? config.settings.defaultWeeklyOffsPerWeek;
+      if (quota <= 0) continue;
+      for (const segment of segments) {
+        const required =
+          segment.dates.length === 7 ? quota : Math.floor((quota * segment.dates.length) / 7);
+        const rest = segment.dates.filter((date) => {
+          const status = result.roster.entries.find(
+            (entry) => entry.employeeId === employee.id && entry.date === date,
+          )?.status;
+          return (
+            status === 'WEEKLY_OFF' ||
+            status === 'LEAVE' ||
+            status === 'COMP_OFF' ||
+            status === 'UNAVAILABLE' ||
+            (status === 'NON_OPERATING' && config.settings.nonOperatingWeekdaysCountTowardWeeklyOff)
+          );
+        }).length;
+        if (rest < required) {
+          expect(
+            quotaViolations.some((conflict) => conflict.scope.employeeId === employee.id),
+          ).toBe(true);
+        }
+      }
+    }
+
+    for (const employee of config.employees.filter(
+      (item) => item.isActive && item.weeklyOffPolicy === 'FIXED_DAYS',
+    )) {
+      for (const entry of result.roster.entries.filter(
+        (item) => item.employeeId === employee.id && item.status === 'WEEKLY_OFF',
+      )) {
+        expect(employee.fixedWeeklyOffWeekdays).toContain(weekdayIso(entry.date));
+      }
+    }
+
+    const shortfalls = result.conflicts.filter(
+      (conflict) => conflict.code === 'NO_COVERAGE' || conflict.code === 'BELOW_MINIMUM',
+    );
+    expect(
+      shortfalls.some((conflict) => conflict.causes.some((cause) => cause.type === 'WEEKLY_OFF')),
+    ).toBe(false);
   });
 });

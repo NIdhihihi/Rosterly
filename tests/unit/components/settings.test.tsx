@@ -31,11 +31,11 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-054 settings screen', () => {
+describe('TC-22 settings screen', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('TASK-054 renders the settings form', async () => {
+  it('TC-22 renders the settings form', async () => {
     render(<SettingsScreen />);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();

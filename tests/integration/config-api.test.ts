@@ -630,6 +630,18 @@ describeDb('TC-47 invalid config values', () => {
         },
       },
       {
+        resource: 'processes',
+        body: {
+          brandId: 'brand-other',
+          processTypeId: 'pt-min',
+          name: 'Overnight Shift',
+          calendarProfileId: 'cal-min',
+          minStaffDefault: 1,
+          shiftStart: '22:00',
+          shiftEnd: '06:00',
+        },
+      },
+      {
         resource: 'requirement-overrides',
         body: { processId: 'proc-min', scope: 'WEEKDAY', weekday: 8, minStaff: 1 },
       },
@@ -789,6 +801,212 @@ describeDb('TC-45 unique values and FK restrict at the API', () => {
       params({ resource: 'employees', id: 'emp-a' }),
     );
     await expectApiError(deleteEmployee, 409, 'CONFLICT');
+  });
+
+  it('TC-45 enforces CHECK, UNIQUE and FK constraints at the database layer', async () => {
+    const prisma = testPrisma();
+    const expectRejects = async (promise: Promise<unknown>) => {
+      await expect(promise).rejects.toThrow();
+    };
+
+    // Employee policy and quota checks.
+    await expectRejects(
+      prisma.employee.create({
+        data: {
+          id: 'db-emp-bad-quota',
+          fullName: 'Bad Quota',
+          employeeCode: 'DB-Q8',
+          weeklyOffPolicy: 'FLEXIBLE',
+          fixedWeeklyOffWeekdays: '[]',
+          weeklyOffsPerWeek: 8,
+          preferredWeeklyOffWeekdays: '[]',
+        },
+      }),
+    );
+    await expectRejects(
+      prisma.employee.create({
+        data: {
+          id: 'db-emp-bad-policy',
+          fullName: 'Bad Policy',
+          employeeCode: 'DB-P1',
+          weeklyOffPolicy: 'BOGUS',
+          fixedWeeklyOffWeekdays: '[]',
+          preferredWeeklyOffWeekdays: '[]',
+        },
+      }),
+    );
+
+    // Calendar day weekday 1-7 and unique (profile, weekday).
+    await expectRejects(
+      prisma.calendarProfileDay.create({
+        data: { calendarProfile: 'cal-min', weekday: 8, operates: true },
+      }),
+    );
+    await expectRejects(
+      prisma.calendarProfileDay.create({
+        data: { calendarProfile: 'cal-min', weekday: 1, operates: true },
+      }),
+    );
+
+    // Process min staff and shift checks.
+    const baseProcess = {
+      brand: 'brand-other',
+      brandId: 'brand-other',
+      processType: 'pt-min',
+      processTypeId: 'pt-min',
+      calendarProfile: 'cal-min',
+      calendarProfileId: 'cal-min',
+      minStaffDefault: 1,
+    };
+    await expectRejects(
+      prisma.process.create({
+        data: {
+          ...baseProcess,
+          name: 'DB Bad Min Staff',
+          minStaffDefault: -1,
+          shiftStart: '09:00',
+          shiftEnd: '18:00',
+        },
+      }),
+    );
+    await expectRejects(
+      prisma.process.create({
+        data: {
+          ...baseProcess,
+          name: 'DB Bad Shift Order',
+          shiftStart: '22:00',
+          shiftEnd: '06:00',
+        },
+      }),
+    );
+    await expectRejects(
+      prisma.process.create({
+        data: { ...baseProcess, name: 'DB Half Shift', shiftStart: '09:00', shiftEnd: null },
+      }),
+    );
+
+    // Requirement override scope and value checks.
+    await expectRejects(
+      prisma.requirementOverride.create({
+        data: {
+          process: 'proc-min',
+          processId: 'proc-min',
+          scope: 'DATE',
+          date: null,
+          weekday: 3,
+          operates: true,
+        },
+      }),
+    );
+    await expectRejects(
+      prisma.requirementOverride.create({
+        data: {
+          process: 'proc-min',
+          processId: 'proc-min',
+          scope: 'DATE',
+          date: '2026-12-05',
+          weekday: null,
+          operates: null,
+          minStaff: null,
+        },
+      }),
+    );
+
+    // Assignment allocation check.
+    await expectRejects(
+      prisma.assignment.create({
+        data: {
+          employee: 'emp-b',
+          employeeId: 'emp-b',
+          process: 'proc-other',
+          processId: 'proc-other',
+          allocationPercent: 0,
+        },
+      }),
+    );
+
+    // Leave dates and status checks.
+    await expectRejects(
+      prisma.leave.create({
+        data: {
+          employee: 'emp-a',
+          employeeId: 'emp-a',
+          startDate: '2026-12-12',
+          endDate: '2026-12-11',
+          status: 'APPROVED',
+        },
+      }),
+    );
+    await expectRejects(
+      prisma.leave.create({
+        data: {
+          employee: 'emp-a',
+          employeeId: 'emp-a',
+          startDate: '2026-12-10',
+          endDate: '2026-12-10',
+          status: 'BOGUS',
+        },
+      }),
+    );
+
+    // Holiday format and unique date.
+    await expectRejects(prisma.holiday.create({ data: { date: '2026-12-1', name: 'Bad' } }));
+    await prisma.holiday.create({ data: { date: '2026-12-31', name: 'First' } });
+    await expectRejects(prisma.holiday.create({ data: { date: '2026-12-31', name: 'Second' } }));
+
+    // Roster month unique, revision/status checks.
+    await prisma.roster.create({
+      data: { id: 'db-roster', month: '2026-12', status: 'DRAFT', revision: 1 },
+    });
+    await expectRejects(
+      prisma.roster.create({ data: { month: '2026-12', status: 'DRAFT', revision: 1 } }),
+    );
+    await expectRejects(
+      prisma.roster.create({ data: { month: '2026-11', status: 'DRAFT', revision: 0 } }),
+    );
+    await expectRejects(
+      prisma.roster.create({ data: { month: '2026-10', status: 'BOGUS', revision: 1 } }),
+    );
+
+    // Roster entry unique (HC-07), status and origin checks.
+    const entryData = {
+      roster: 'db-roster',
+      rosterId: 'db-roster',
+      employee: 'emp-a',
+      employeeId: 'emp-a',
+      date: '2026-12-01',
+      status: 'WORKING',
+      origin: 'GENERATED',
+    };
+    await prisma.rosterEntry.create({ data: entryData });
+    await expectRejects(prisma.rosterEntry.create({ data: entryData }));
+    await expectRejects(
+      prisma.rosterEntry.create({ data: { ...entryData, date: '2026-12-02', status: 'BOGUS' } }),
+    );
+    await expectRejects(
+      prisma.rosterEntry.create({ data: { ...entryData, date: '2026-12-03', origin: 'BOGUS' } }),
+    );
+
+    // Cover assignment allocation and origin checks.
+    const coverData = {
+      roster: 'db-roster',
+      rosterId: 'db-roster',
+      process: 'proc-min',
+      processId: 'proc-min',
+      employee: 'emp-b',
+      employeeId: 'emp-b',
+      date: '2026-12-01',
+      allocationPercent: 50,
+      origin: 'MANUAL',
+    };
+    await expectRejects(
+      prisma.coverAssignment.create({ data: { ...coverData, allocationPercent: 0 } }),
+    );
+    await expectRejects(prisma.coverAssignment.create({ data: { ...coverData, origin: 'BOGUS' } }));
+
+    // FK restrict blocks deleting referenced rows.
+    await expectRejects(prisma.brand.delete({ where: { id: 'brand-min' } }));
+    await expectRejects(prisma.employee.delete({ where: { id: 'emp-a' } }));
   });
 });
 

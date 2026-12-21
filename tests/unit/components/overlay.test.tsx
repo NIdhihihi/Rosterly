@@ -25,8 +25,8 @@ function ModalHarness() {
   );
 }
 
-describe('TASK-050 modal', () => {
-  it('TASK-050 opens as a dialog with its title and closes on Escape', async () => {
+describe('TC-18 modal', () => {
+  it('TC-18 opens as a dialog with its title and closes on Escape', async () => {
     const user = userEvent.setup();
     render(<ModalHarness />);
 
@@ -39,7 +39,7 @@ describe('TASK-050 modal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('TASK-050 returns focus to the trigger after closing', async () => {
+  it('TC-18 returns focus to the trigger after closing', async () => {
     const user = userEvent.setup();
     render(<ModalHarness />);
 
@@ -50,7 +50,7 @@ describe('TASK-050 modal', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('TASK-050 moves focus into the dialog when it opens', async () => {
+  it('TC-18 moves focus into the dialog when it opens', async () => {
     const user = userEvent.setup();
     render(<ModalHarness />);
 
@@ -59,8 +59,8 @@ describe('TASK-050 modal', () => {
   });
 });
 
-describe('TASK-050 confirm dialog', () => {
-  it('TASK-050 calls onConfirm and onClose from its buttons', async () => {
+describe('TC-18 confirm dialog', () => {
+  it('TC-18 calls onConfirm and onClose from its buttons', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
     const onClose = vi.fn();
@@ -84,8 +84,8 @@ describe('TASK-050 confirm dialog', () => {
   });
 });
 
-describe('TASK-050 drawer', () => {
-  it('TASK-050 renders its title and content as a dialog', () => {
+describe('TC-18 drawer', () => {
+  it('TC-18 renders its title and content as a dialog', () => {
     render(
       <Drawer open onClose={() => {}} title="History">
         <p>No history yet.</p>

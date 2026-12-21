@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-21 — TASK-070 test completion and audit
+
+**Done**
+- Fixed the `TASKS.md` header and recorded the TASK-070 decisions (component TC IDs, static test folder, deferred live security checks, dedicated TC-43 test, local `.env.local` integration run).
+- Added `tests/fixtures/edge.ts` and `tests/unit/domain/edge.test.ts` for TEST_PLAN section 5 edge cases; added the dedicated TC-43 baseline test in `seed.test.ts`.
+- Added `tests/static/no-hardcoding.test.ts` (TC-36) and `tests/static/security.test.ts` (SEC-02, SEC-03, SEC-07, SEC-08); `npm run test:unit` now includes `tests/static`.
+- Renamed all component and date-helper test titles from `TASK-0xx` to mapped TC/SEC IDs and added component coverage for locked inspector days, edit delta status, publish gate reasons, five-view parity, audit pagination, apply states, preview-before-save and HTML-as-text rendering.
+- Added integration coverage for TC-45 API and database constraints, TC-47 strict unknown fields and overnight shift rejection, TC-20 invalid windows, TC-25 comp-off/unavailability recompute, TC-28 CSV content, SEC-03 guard and SEC-10 generic 500/CORS/content-type checks.
+- Fixed roster screen edit merge so a PATCH response keeps unchanged entries visible; added publish rollup filtering/reason text, delta status announcement, history Load more and month input aria-label.
+- Added TEST_PLAN section 13 audit mapping and documented deferred items and UI gaps.
+- Updated `TASKS.md`, `AGENTS.md` and `TEST_PLAN.md`; next task is TASK-071.
+
+**Checks**
+- `npm run lint` passed.
+- `npm run typecheck` passed.
+- `npm run test:unit` passed: 33 files, 155 tests (including static scans).
+- `npm run build` passed.
+- Integration with `TEST_DATABASE_URL` loaded from `.env.local`: 6 files, 51 tests; 50 passed, 1 failed (TC-28 expected the backup-only employee as `WORKING`; CSV correctly returned `NON_OPERATING,INPUT_LOCKED`). Fixed the assertion and reran TC-28 alone: 1 passed, 13 skipped. The full integration suite was not rerun after that fix because the hosted test database takes about 19 minutes for a full pass.
+- `npx vitest run tests/static` passed after the build: 9 tests (includes the optional `.next/static` SEC-02 scan).
+- `npx vitest run tests/unit/lib/date.test.ts` passed: 7 tests after the title mapping.
+
+**Not checked**
+- TC-35 axe-core is deferred to TASK-072 (decision A).
+- Live SEC-01 response headers and the full built-bundle SEC-02 grep are deferred to E2E/TASK-071.
+- E2E-01…E2E-07 and browser rendering were not run in this block.
+
+**Next unchecked task:** TASK-071 — End-to-end flows E2E-01 … E2E-07.
+
 ## 2026-12-20 — Runtime validation and endpoint smoke
 
 **Done**

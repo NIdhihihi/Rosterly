@@ -20,18 +20,18 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-054 overrides screen', () => {
+describe('TC-22 overrides screen', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('TASK-054 shows empty state when there is no data', async () => {
+  it('TC-22 shows empty state when there is no data', async () => {
     render(<OverridesScreen />);
     await waitFor(() => {
       expect(screen.getByText('No overrides yet')).toBeInTheDocument();
     });
   });
 
-  it('TASK-054 opens the new override drawer', async () => {
+  it('TC-22 opens the new override drawer', async () => {
     const user = userEvent.setup();
     render(<OverridesScreen />);
     await waitFor(() => expect(screen.getByText('No overrides yet')).toBeInTheDocument());

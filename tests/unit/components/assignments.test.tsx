@@ -20,7 +20,7 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-053 assignments screen', () => {
+describe('TC-22 assignments screen', () => {
   beforeEach(() => {
     mockFetch();
   });
@@ -29,14 +29,14 @@ describe('TASK-053 assignments screen', () => {
     vi.unstubAllGlobals();
   });
 
-  it('TASK-053 shows empty state when there is no data', async () => {
+  it('TC-22 shows empty state when there is no data', async () => {
     render(<AssignmentsScreen />);
     await waitFor(() => {
       expect(screen.getByText('No assignments yet')).toBeInTheDocument();
     });
   });
 
-  it('TASK-053 opens the new assignment drawer', async () => {
+  it('TC-22 opens the new assignment drawer', async () => {
     const user = userEvent.setup();
     render(<AssignmentsScreen />);
     await waitFor(() => expect(screen.getByText('No assignments yet')).toBeInTheDocument());

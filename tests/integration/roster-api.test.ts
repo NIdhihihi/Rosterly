@@ -1366,3 +1366,200 @@ describeDb('SEC-06 CSV export', () => {
     await expectApiError(missingRoster, 404, 'NOT_FOUND');
   });
 });
+
+describeDb('TC-20 generate mode and window validation through the API', () => {
+  beforeEach(async () => {
+    await seedMinimalConfig();
+  });
+
+  it('TC-20 rejects missing, reversed or out-of-month repair windows with 400', async () => {
+    await generateMonth('2026-12');
+    const invalidBodies = [
+      { month: '2026-12', mode: 'REPAIR_WINDOW', expectedRevision: 1 },
+      {
+        month: '2026-12',
+        mode: 'REPAIR_WINDOW',
+        expectedRevision: 1,
+        window: { from: '2026-12-16', to: '2026-12-15' },
+      },
+      {
+        month: '2026-12',
+        mode: 'REPAIR_WINDOW',
+        expectedRevision: 1,
+        window: { from: '2026-11-30', to: '2026-12-02' },
+      },
+      {
+        month: '2026-12',
+        mode: 'FULL',
+        expectedRevision: 1,
+        window: { from: '2026-12-01', to: '2026-12-02' },
+      },
+    ];
+    for (const body of invalidBodies) {
+      const response = await generateRoute.POST(
+        jsonRequest('/api/v1/rosters/generate', { method: 'POST', body }),
+      );
+      await expectApiError(response, 400, 'VALIDATION_ERROR');
+    }
+    expect((await getRosterBody('2026-12')).roster.revision).toBe(1);
+
+    const valid = await generateRoute.POST(
+      jsonRequest('/api/v1/rosters/generate', {
+        method: 'POST',
+        body: {
+          month: '2026-12',
+          mode: 'REPAIR_WINDOW',
+          expectedRevision: 1,
+          window: { from: '2026-12-10', to: '2026-12-12', employeeIds: ['emp-a'] },
+        },
+      }),
+    );
+    expect(valid.status).toBe(201);
+    expect((await readJson<GenerateBody>(valid)).roster.revision).toBe(2);
+  });
+});
+
+describeDb('TC-25 comp-off and unavailability changes recompute rosters', () => {
+  beforeEach(async () => {
+    await seedMinimalConfig();
+  });
+
+  it('TC-25 recomputes locked entries and conflicts when comp-off and unavailability records change', async () => {
+    await generateMonth('2026-12');
+    const initial = await getRosterBody('2026-12');
+    const initialEntry = entryOf(initial, 'emp-a', '2026-12-17');
+
+    const compOff = await collectionRoute.POST(
+      jsonRequest('/api/v1/comp-offs', {
+        method: 'POST',
+        body: { employeeId: 'emp-a', date: '2026-12-17', status: 'APPROVED' },
+      }),
+      params({ resource: 'comp-offs' }),
+    );
+    expect(compOff.status).toBe(201);
+    const compOffBody = await readJson<{
+      item: { id: string; status: string };
+      impact: Array<{ month: string }>;
+    }>(compOff);
+    expect(compOffBody.item.status).toBe('APPROVED');
+    expect(compOffBody.impact.map((entry) => entry.month)).toEqual(['2026-12']);
+
+    const withCompOff = await getRosterBody('2026-12');
+    expect(entryOf(withCompOff, 'emp-a', '2026-12-17')).toMatchObject({
+      status: 'COMP_OFF',
+      origin: 'INPUT_LOCKED',
+    });
+    expect(
+      withCompOff.conflicts.some(
+        (conflict) => conflict.code === 'NO_COVERAGE' && conflict.scope.date === '2026-12-17',
+      ),
+    ).toBe(true);
+    expect((await getAudit('2026-12')).items[0]?.kind).toBe('AVAILABILITY_CHANGE');
+
+    const cancelCompOff = await itemRoute.PATCH(
+      jsonRequest(`/api/v1/comp-offs/${compOffBody.item.id}`, {
+        method: 'PATCH',
+        body: { status: 'CANCELLED' },
+      }),
+      params({ resource: 'comp-offs', id: compOffBody.item.id }),
+    );
+    expect(cancelCompOff.status).toBe(200);
+    const afterCancel = await getRosterBody('2026-12');
+    expect(entryOf(afterCancel, 'emp-a', '2026-12-17')).toMatchObject({
+      status: initialEntry.status,
+      origin: initialEntry.origin,
+    });
+    expect(
+      afterCancel.conflicts.some(
+        (conflict) => conflict.code === 'NO_COVERAGE' && conflict.scope.date === '2026-12-17',
+      ),
+    ).toBe(false);
+
+    const unavail = await collectionRoute.POST(
+      jsonRequest('/api/v1/unavailability', {
+        method: 'POST',
+        body: { employeeId: 'emp-a', date: '2026-12-18' },
+      }),
+      params({ resource: 'unavailability' }),
+    );
+    expect(unavail.status).toBe(201);
+    const unavailBody = await readJson<{
+      item: { id: string };
+      impact: Array<{ month: string }>;
+    }>(unavail);
+    expect(unavailBody.impact.map((entry) => entry.month)).toEqual(['2026-12']);
+    const withUnavail = await getRosterBody('2026-12');
+    expect(entryOf(withUnavail, 'emp-a', '2026-12-18')).toMatchObject({
+      status: 'UNAVAILABLE',
+      origin: 'INPUT_LOCKED',
+    });
+    expect(
+      withUnavail.conflicts.some(
+        (conflict) => conflict.code === 'NO_COVERAGE' && conflict.scope.date === '2026-12-18',
+      ),
+    ).toBe(true);
+
+    const removeUnavail = await itemRoute.DELETE(
+      jsonRequest(`/api/v1/unavailability/${unavailBody.item.id}`, { method: 'DELETE' }),
+      params({ resource: 'unavailability', id: unavailBody.item.id }),
+    );
+    expect(removeUnavail.status).toBe(204);
+    const afterRemove = await getRosterBody('2026-12');
+    expect(entryOf(afterRemove, 'emp-a', '2026-12-18')).toMatchObject({
+      status: initialEntry.status,
+      origin: initialEntry.origin,
+    });
+    expect(
+      afterRemove.conflicts.some(
+        (conflict) => conflict.code === 'NO_COVERAGE' && conflict.scope.date === '2026-12-18',
+      ),
+    ).toBe(false);
+  });
+});
+
+describeDb('TC-28 CSV content matches the roster read model', () => {
+  beforeEach(async () => {
+    await seedMinimalConfig();
+  });
+
+  it('TC-28 exports roster rows and conflict rows that match the on-screen data', async () => {
+    const generated = await generateMonth('2026-12');
+    const roster = await getRosterBody('2026-12');
+
+    const rosterCsv = await exportRoute.GET(
+      jsonRequest('/api/v1/rosters/2026-12/export?type=roster&format=csv'),
+      params({ month: '2026-12' }),
+    );
+    expect(rosterCsv.status).toBe(200);
+    const rosterText = await rosterCsv.text();
+    const rosterLines = rosterText.split('\r\n').filter((line) => line.length > 0);
+    expect(rosterLines[0]).toBe('employee_code,employee_name,pod,date,day_status,origin');
+    expect(rosterLines).toHaveLength(roster.entries.length + 1);
+    expect(rosterLines[1]).toBe('EMP-A,Alex One,Minimal Pod,2026-12-01,WORKING,GENERATED');
+    expect(rosterLines[2]).toBe(
+      'EMP-B,Blair Two,Minimal Pod,2026-12-01,NON_OPERATING,INPUT_LOCKED',
+    );
+    expect(rosterLines[3]).toBe('EMP-C,Casey Three,Minimal Pod,2026-12-01,WORKING,GENERATED');
+    for (const line of rosterLines.slice(1)) {
+      expect(line.split(',')).toHaveLength(6);
+    }
+
+    const conflictCsv = await exportRoute.GET(
+      jsonRequest('/api/v1/rosters/2026-12/export?type=conflicts&format=csv'),
+      params({ month: '2026-12' }),
+    );
+    expect(conflictCsv.status).toBe(200);
+    const conflictText = await conflictCsv.text();
+    const conflictLines = conflictText.split('\r\n').filter((line) => line.length > 0);
+    expect(conflictLines[0]).toBe(
+      'severity,code,is_rollup,date,brand,process,employee,causes,explanation',
+    );
+    expect(conflictLines).toHaveLength(generated.conflicts.length + 1);
+    expect(roster.conflicts).toHaveLength(generated.conflicts.length);
+    if (generated.conflicts.length > 0) {
+      expect(conflictLines.slice(1).some((line) => line.includes('SINGLE_POINT_OF_FAILURE'))).toBe(
+        true,
+      );
+    }
+  });
+});

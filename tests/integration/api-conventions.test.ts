@@ -7,6 +7,7 @@ import * as entriesRoute from '@/app/api/v1/rosters/[month]/entries/route';
 import * as rostersRoute from '@/app/api/v1/rosters/route';
 import * as collectionRoute from '@/app/api/v1/[resource]/route';
 import * as itemRoute from '@/app/api/v1/[resource]/[id]/route';
+import { errorResponse } from '@/lib/http';
 import { expectApiError, jsonRequest, params } from '../setup/integration';
 
 describe('TC-29 API conventions and error shape', () => {
@@ -110,6 +111,27 @@ describe('TC-47 request validation', () => {
 
     const badSort = await rostersRoute.GET(jsonRequest('/api/v1/rosters?sort=name'));
     await expectApiError(badSort, 400, 'VALIDATION_ERROR');
+
+    const extraField = await collectionRoute.POST(
+      jsonRequest('/api/v1/brands', {
+        method: 'POST',
+        body: { name: 'Strict Brand', extra: 'nope' },
+      }),
+      params({ resource: 'brands' }),
+    );
+    await expectApiError(extraField, 400, 'VALIDATION_ERROR');
+
+    const extraEntryField = await entriesRoute.PATCH(
+      jsonRequest('/api/v1/rosters/2026-12/entries', {
+        method: 'PATCH',
+        body: {
+          expectedRevision: 1,
+          changes: [{ employeeId: 'emp-a', date: '2026-12-05', status: 'WEEKLY_OFF', extra: true }],
+        },
+      }),
+      params({ month: '2026-12' }),
+    );
+    await expectApiError(extraEntryField, 400, 'VALIDATION_ERROR');
   });
 });
 
@@ -199,6 +221,38 @@ describe('SEC-01 security headers configuration', () => {
       }
       vi.resetModules();
     }
+  });
+});
+
+describe('SEC-10 error bodies and transport hardening', () => {
+  it('SEC-10 returns generic 500 errors and never exposes stack traces or SQL text', async () => {
+    const response = errorResponse(
+      new Error("select * from secret_table where password = 'x'"),
+      'req-sec10-1234',
+    );
+    expect(response.status).toBe(500);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    const text = await response.text();
+    expect(text).not.toContain('select');
+    expect(text).not.toContain('secret_table');
+    expect(text).not.toContain('stack');
+    const body = JSON.parse(text) as {
+      error: { code: string; message: string; requestId: string };
+    };
+    expect(body.error).toMatchObject({ code: 'INTERNAL', requestId: 'req-sec10-1234' });
+
+    const validation = await collectionRoute.POST(
+      jsonRequest('/api/v1/brands', {
+        method: 'POST',
+        body: 'name=example',
+        headers: { 'content-type': 'text/plain' },
+      }),
+      params({ resource: 'brands' }),
+    );
+    const validationText = await validation.clone().text();
+    await expectApiError(validation, 400, 'VALIDATION_ERROR');
+    expect(validationText).not.toContain('select');
+    expect(validation.headers.get('access-control-allow-origin')).toBeNull();
   });
 });
 

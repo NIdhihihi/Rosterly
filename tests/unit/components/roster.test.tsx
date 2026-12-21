@@ -29,8 +29,8 @@ const conflict: Conflict = {
   suggestions: [coverSuggestion],
 };
 
-describe('TASK-050 roster cell', () => {
-  it('TASK-050 names the employee, date, status and origin', () => {
+describe('TC-18 roster cell', () => {
+  it('TC-18 names the employee, date, status and origin', () => {
     render(
       <RosterCell
         employeeName="Employee A"
@@ -45,7 +45,7 @@ describe('TASK-050 roster cell', () => {
     ).toBeInTheDocument();
   });
 
-  it('TASK-050 marks a locked day and a cover', () => {
+  it('TC-18 marks a locked day and a cover', () => {
     render(
       <RosterCell
         employeeName="Employee B"
@@ -63,7 +63,7 @@ describe('TASK-050 roster cell', () => {
     ).toBeInTheDocument();
   });
 
-  it('TASK-050 opens the inspector on click', async () => {
+  it('TC-18 opens the inspector on click', async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
     render(
@@ -80,13 +80,13 @@ describe('TASK-050 roster cell', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('TASK-050 shows have/need for a coverage cell', () => {
+  it('TC-18 shows have/need for a coverage cell', () => {
     render(<MiniCoverageCell have={1} need={2} status="GAP" />);
     expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.getByText('1 available of 2 needed, gap')).toBeInTheDocument();
   });
 
-  it('TASK-050 legend names every day status', () => {
+  it('TC-18 legend names every day status', () => {
     render(
       <div>
         <Legend />
@@ -99,8 +99,8 @@ describe('TASK-050 roster cell', () => {
   });
 });
 
-describe('TASK-050 conflict card', () => {
-  it('TASK-050 shows severity, code, explanation and causes', () => {
+describe('TC-27 conflict card', () => {
+  it('TC-27 shows severity, code, explanation and causes', () => {
     render(
       <ConflictCard
         conflict={conflict}
@@ -118,7 +118,7 @@ describe('TASK-050 conflict card', () => {
     expect(screen.getByText(/Removes 1 error, adds 0 errors/)).toBeInTheDocument();
   });
 
-  it('TASK-050 applies a suggestion by index', async () => {
+  it('TC-27 applies a suggestion by index', async () => {
     const user = userEvent.setup();
     const onApply = vi.fn();
     render(
@@ -135,7 +135,7 @@ describe('TASK-050 conflict card', () => {
     expect(onApply).toHaveBeenCalledWith(0);
   });
 
-  it('TASK-050 summarises a delta in words', () => {
+  it('TC-18 summarises a delta in words', () => {
     render(
       <DeltaSummary
         delta={{
@@ -149,7 +149,7 @@ describe('TASK-050 conflict card', () => {
     expect(screen.getByText(/Removes 2 errors, adds 0 errors/)).toBeInTheDocument();
   });
 
-  it('TASK-050 shows a verdict with reasons', () => {
+  it('TC-26 shows a verdict with reasons', () => {
     render(
       <VerdictCard
         brandName="Brand A"
@@ -162,5 +162,51 @@ describe('TASK-050 conflict card', () => {
     expect(screen.getByText('Gap')).toBeInTheDocument();
     expect(screen.getByText('Gap on 1 day')).toBeInTheDocument();
     expect(screen.getByText('10 Dec: Process A dropped from covered to gap')).toBeInTheDocument();
+  });
+
+  it('TC-26 maps every verdict code to its visible label', () => {
+    render(
+      <div>
+        <VerdictCard brandName="A" verdict="MAINTAINED" summary="Kept" reasons={[]} />
+        <VerdictCard brandName="B" verdict="DEGRADED" summary="Lower" reasons={[]} />
+        <VerdictCard brandName="C" verdict="BREACHED" summary="Changed" reasons={[]} />
+      </div>,
+    );
+    expect(screen.getByText('Coverage kept')).toBeInTheDocument();
+    expect(screen.getByText('At minimum')).toBeInTheDocument();
+    expect(screen.getByText('Gap')).toBeInTheDocument();
+  });
+
+  it('TC-27 marks Apply busy while a suggestion is applying', () => {
+    render(
+      <ConflictCard
+        conflict={conflict}
+        scopeText="Brand A"
+        causes={[]}
+        suggestionTexts={['Cover by Employee B']}
+        onApply={() => {}}
+        applyingIndex={0}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Apply' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('SEC-07 renders HTML in conflict explanations and causes as plain text', () => {
+    const explanation = '<script>alert("x")</script>';
+    const cause = '<img src=x onerror=alert(1)>';
+    const { container } = render(
+      <ConflictCard
+        conflict={{ ...conflict, explanation }}
+        scopeText="Brand A"
+        causes={[cause]}
+        suggestionTexts={[]}
+      />,
+    );
+    expect(screen.getByText(explanation)).toBeInTheDocument();
+    expect(screen.getByText(cause)).toBeInTheDocument();
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
   });
 });

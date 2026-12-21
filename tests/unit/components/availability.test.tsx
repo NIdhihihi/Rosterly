@@ -20,18 +20,18 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-055 availability screen', () => {
+describe('TC-25 availability screen', () => {
   beforeEach(() => mockFetch());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('TASK-055 shows empty state when there is no data', async () => {
+  it('TC-25 shows empty state when there is no data', async () => {
     render(<AvailabilityScreen />);
     await waitFor(() => {
       expect(screen.getByText('No leaves yet')).toBeInTheDocument();
     });
   });
 
-  it('TASK-055 opens the new leave drawer', async () => {
+  it('TC-25 opens the new leave drawer', async () => {
     const user = userEvent.setup();
     render(<AvailabilityScreen />);
     await waitFor(() => expect(screen.getByText('No leaves yet')).toBeInTheDocument());

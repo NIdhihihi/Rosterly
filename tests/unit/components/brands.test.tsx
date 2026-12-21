@@ -38,7 +38,7 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-053 brands screen', () => {
+describe('TC-22 brands screen', () => {
   beforeEach(() => {
     mockFetch();
   });
@@ -47,7 +47,7 @@ describe('TASK-053 brands screen', () => {
     vi.unstubAllGlobals();
   });
 
-  it('TASK-053 shows empty states when there is no data', async () => {
+  it('TC-22 shows empty states when there is no data', async () => {
     render(<BrandsScreen />);
     await waitFor(() => {
       expect(screen.getByText('No process types yet')).toBeInTheDocument();
@@ -56,11 +56,44 @@ describe('TASK-053 brands screen', () => {
     });
   });
 
-  it('TASK-053 opens the new brand drawer', async () => {
+  it('TC-22 opens the new brand drawer', async () => {
     const user = userEvent.setup();
     render(<BrandsScreen />);
     await waitFor(() => expect(screen.getByText('No brands yet')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'New brand' }));
     expect(screen.getByRole('dialog', { name: 'New brand' })).toBeInTheDocument();
+  });
+
+  it('SEC-07 renders HTML in a brand name and notes as plain text', async () => {
+    const payload = '<script>alert(1)</script>';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/api/v1/brands')) {
+          return new Response(
+            JSON.stringify({
+              items: [
+                {
+                  id: 'brand-xss',
+                  name: payload,
+                  notes: '<img src=x onerror=alert(1)>',
+                  isActive: true,
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+    const { container } = render(<BrandsScreen />);
+    expect((await screen.findAllByText(payload)).length).toBeGreaterThan(0);
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
   });
 });

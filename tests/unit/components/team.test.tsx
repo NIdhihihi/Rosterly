@@ -32,7 +32,7 @@ function mockFetch() {
   return fetchMock;
 }
 
-describe('TASK-052 team screen', () => {
+describe('TC-22 team screen', () => {
   beforeEach(() => {
     mockFetch();
   });
@@ -41,7 +41,7 @@ describe('TASK-052 team screen', () => {
     vi.unstubAllGlobals();
   });
 
-  it('TASK-052 shows empty states when there is no data', async () => {
+  it('TC-22 shows empty states when there is no data', async () => {
     render(<TeamScreen />);
     await waitFor(() => {
       expect(screen.getByText('No pods yet')).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('TASK-052 team screen', () => {
     });
   });
 
-  it('TASK-052 opens the new pod drawer', async () => {
+  it('TC-22 opens the new pod drawer', async () => {
     const user = userEvent.setup();
     render(<TeamScreen />);
     await waitFor(() => expect(screen.getByText('No pods yet')).toBeInTheDocument());

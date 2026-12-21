@@ -88,6 +88,7 @@ interface Conflict {
   id: string;
   code: string;
   severity: 'ERROR' | 'WARNING' | 'INFO';
+  isRollup?: boolean;
   scope: {
     date?: string;
     brandId?: string;
@@ -136,6 +137,22 @@ interface GenerationSummary {
 
 interface ApiErrorShape {
   error?: { code?: string; message?: string };
+}
+
+interface DeltaConflict {
+  severity: 'ERROR' | 'WARNING' | 'INFO';
+  isRollup?: boolean;
+}
+
+function formatDelta(
+  delta: { added: DeltaConflict[]; removed: DeltaConflict[] } | undefined,
+): string | null {
+  if (!delta) return null;
+  const count = (list: DeltaConflict[], severity: DeltaConflict['severity']) =>
+    list.filter((item) => item.severity === severity && !item.isRollup).length;
+  const removed = count(delta.removed, 'ERROR');
+  const added = count(delta.added, 'ERROR');
+  return `${removed} ${removed === 1 ? 'error' : 'errors'} removed · ${added} added`;
 }
 
 async function readError(response: Response): Promise<string> {
@@ -190,6 +207,8 @@ export function RosterScreen({
     Array<{ id: string; kind: string; summary: string; createdAt: string }>
   >([]);
   const [toolbarError, setToolbarError] = useState<string | null>(null);
+  const [auditCursor, setAuditCursor] = useState<string | null>(null);
+  const [mutationDelta, setMutationDelta] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -307,10 +326,17 @@ export function RosterScreen({
     [employeeAssignments],
   );
 
+  const openInspector = (employeeId: string, date: string) => {
+    setMutationDelta(null);
+    setMutationError(null);
+    setInspector({ employeeId, date });
+  };
+
   const editEntry = async (status: 'WORKING' | 'WEEKLY_OFF') => {
     if (!inspector || !data) return;
     setMutationLoading(true);
     setMutationError(null);
+    setMutationDelta(null);
     try {
       const response = await apiFetch(`/api/v1/rosters/${month}/entries`, {
         method: 'PATCH',
@@ -327,15 +353,25 @@ export function RosterScreen({
       const json = (await response.json()) as {
         revision: number;
         entries: RosterEntry[];
+        delta?: { added: DeltaConflict[]; removed: DeltaConflict[] };
         conflicts: Conflict[];
       };
+      setMutationDelta(formatDelta(json.delta));
       await load();
+      const updatedByKey = new Map(
+        json.entries.map((entry) => [`${entry.employeeId}|${entry.date}`, entry]),
+      );
       setData((current) =>
         current
           ? {
               ...current,
               roster: { ...current.roster, revision: json.revision, status: 'DRAFT' },
-              entries: json.entries.length > 0 ? json.entries : current.entries,
+              entries:
+                updatedByKey.size > 0
+                  ? current.entries.map(
+                      (entry) => updatedByKey.get(`${entry.employeeId}|${entry.date}`) ?? entry,
+                    )
+                  : current.entries,
               conflicts: json.conflicts,
             }
           : current,
@@ -464,11 +500,32 @@ export function RosterScreen({
       if (response.ok) {
         const json = (await response.json()) as {
           items: Array<{ id: string; kind: string; summary: string; createdAt: string }>;
+          nextCursor: string | null;
         };
         setAuditItems(json.items ?? []);
+        setAuditCursor(json.nextCursor ?? null);
       }
     } catch {
       setAuditItems([]);
+      setAuditCursor(null);
+    }
+  };
+
+  const loadMoreHistory = async () => {
+    if (!auditCursor) return;
+    try {
+      const response = await apiFetch(
+        `/api/v1/rosters/${month}/audit?limit=50&cursor=${encodeURIComponent(auditCursor)}`,
+      );
+      if (!response.ok) return;
+      const json = (await response.json()) as {
+        items: Array<{ id: string; kind: string; summary: string; createdAt: string }>;
+        nextCursor: string | null;
+      };
+      setAuditItems((current) => [...current, ...(json.items ?? [])]);
+      setAuditCursor(json.nextCursor ?? null);
+    } catch {
+      // Keep the loaded history when the next page fails.
     }
   };
 
@@ -684,7 +741,13 @@ export function RosterScreen({
 
   const entries = data.entries ?? [];
   const covers = data.covers ?? [];
-  const conflictErrors = (data.conflicts ?? []).filter((conflict) => conflict.severity === 'ERROR');
+  const conflictErrors = (data.conflicts ?? []).filter(
+    (conflict) => conflict.severity === 'ERROR' && !conflict.isRollup,
+  );
+  const publishReason =
+    conflictErrors.length > 0
+      ? `${conflictErrors.length} ${conflictErrors.length === 1 ? 'error blocks' : 'errors block'} publishing`
+      : null;
   const conflictWarnings = (data.conflicts ?? []).filter(
     (conflict) => conflict.severity === 'WARNING',
   );
@@ -719,9 +782,21 @@ export function RosterScreen({
               Unpublish
             </Button>
           ) : (
-            <Button onClick={() => void publishRoster()} disabled={conflictErrors.length > 0}>
-              Publish
-            </Button>
+            <>
+              <Button
+                onClick={() => void publishRoster()}
+                disabled={conflictErrors.length > 0}
+                title={publishReason ?? undefined}
+                aria-describedby={publishReason ? 'publish-block-reason' : undefined}
+              >
+                Publish
+              </Button>
+              {publishReason ? (
+                <span id="publish-block-reason" className="sr-only">
+                  {publishReason}
+                </span>
+              ) : null}
+            </>
           )}
           <Button onClick={openGenerate}>Generate</Button>
         </div>
@@ -835,7 +910,7 @@ export function RosterScreen({
                               hasCover={covers.some(
                                 (cover) => cover.employeeId === employee.id && cover.date === date,
                               )}
-                              onOpen={() => setInspector({ employeeId: employee.id, date })}
+                              onOpen={() => openInspector(employee.id, date)}
                             />
                           </div>
                         );
@@ -914,7 +989,7 @@ export function RosterScreen({
                               hasCover={covers.some(
                                 (cover) => cover.employeeId === employee.id && cover.date === date,
                               )}
-                              onOpen={() => setInspector({ employeeId: employee.id, date })}
+                              onOpen={() => openInspector(employee.id, date)}
                             />
                           </div>
                         ) : null;
@@ -1159,6 +1234,11 @@ export function RosterScreen({
 
       <Drawer open={historyOpen} onClose={() => setHistoryOpen(false)} title="History">
         <AuditList items={auditItems} />
+        {auditCursor ? (
+          <Button variant="secondary" className="mt-3" onClick={() => void loadMoreHistory()}>
+            Load more
+          </Button>
+        ) : null}
       </Drawer>
 
       {inspector
@@ -1199,6 +1279,11 @@ export function RosterScreen({
                   <Alert tone="error" title="Change rejected">
                     {mutationError}
                   </Alert>
+                ) : null}
+                {mutationDelta ? (
+                  <p role="status" className="text-muted text-xs">
+                    {mutationDelta}
+                  </p>
                 ) : null}
                 {entry ? (
                   <div className="space-y-3 text-sm">

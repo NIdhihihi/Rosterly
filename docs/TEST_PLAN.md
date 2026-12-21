@@ -22,7 +22,7 @@
 
 **Test-first:** domain code in Phase 3 is written after its tests. Every bug found later gets a new test named after the bug.
 
-**Naming:** test files `tests/unit/domain/<area>.test.ts`, `tests/unit/components/<area>.test.tsx`, `tests/integration/<area>.test.ts`, `tests/e2e/<flow>.spec.ts`. Each test title starts with its ID, e.g. `TC-12 de-duplicates ...`. Component tests run under jsdom and start with their task ID (`TASK-050 ...`) until TASK-070 maps them to a TC ID. They import `tests/setup/dom.ts` for the jest-dom matchers and cleanup.
+**Naming:** test files `tests/unit/domain/<area>.test.ts`, `tests/unit/components/<area>.test.tsx`, `tests/integration/<area>.test.ts`, `tests/e2e/<flow>.spec.ts`, `tests/static/<area>.test.ts`. Each test title starts with its ID, e.g. `TC-12 de-duplicates ...`; component tests run under jsdom and use the mapped TC ID from section 13. They import `tests/setup/dom.ts` for the jest-dom matchers and cleanup.
 
 ---
 
@@ -31,7 +31,7 @@
 | Dataset | Purpose |
 |---|---|
 | `tests/fixtures/mini.ts` | 4 employees, 2 brands, 2 pods, hand-checkable values. Most domain and API tests. |
-| `tests/fixtures/edge.ts` | Edge cases in section 5 (to be added with TASK-070; edge cases are inline in the domain suites until then). |
+| `tests/fixtures/edge.ts` | Edge cases in section 5; builders used by `tests/unit/domain/edge.test.ts`. |
 | `seed/seed-dataset.ts` | Realistic dataset; seed checks (TC-31) and E2E. Spec: `SEED_DATA_SPEC.md`. |
 
 Rules: fixtures are plain typed objects, not database dumps. Dates are fixed (December 2026). No test reads the real clock. Timezone-sensitive UI tests set the `timezone` setting.
@@ -111,7 +111,7 @@ Rules: fixtures are plain typed objects, not database dumps. Dates are fixed (De
 
 ---
 
-## 5. Edge-case set (`tests/fixtures/edge.ts`, planned for TASK-070)
+## 5. Edge-case set (`tests/fixtures/edge.ts`, implemented in TASK-070)
 
 | Case | Expected |
 |---|---|
@@ -230,7 +230,7 @@ Deployment smoke on the public URL:
 | T1–T4, SUB1–SUB7 | TC-30, TC-34, TC-35, TC-36, TC-45–TC-49, SEC-01–SEC-10, TASK-077, DS-01–DS-07 |
 | Q1–Q8 | Manual check against final implementation (TASK-090); not automated |
 
-**TC-28** (CSV content) is covered in E2E-07 and SEC-06: exported rows match the on-screen coverage and formulas are neutralised.
+**TC-28** (CSV content) is covered in integration `tests/integration/roster-api.test.ts` (roster and conflict rows match the on-screen data) plus SEC-06 and E2E-07: exported rows match the on-screen coverage and formulas are neutralised.
 
 ---
 
@@ -243,3 +243,104 @@ Deployment smoke on the public URL:
 - TC-35, TC-36, TASK-077 complete.
 - DS-01…DS-07 pass on production.
 - README records the test count and generation timing.
+
+---
+
+## 13. TASK-070 test audit
+
+All automated test titles now start with a TC or SEC id. Component tests were renamed from `TASK-0xx` titles using the mapping below. `npm run test:unit` runs `tests/unit` and `tests/static`.
+
+### 13.1 TC mapping
+
+| Test | Primary automated coverage (file → title prefix) |
+|---|---|
+| TC-01 | `tests/unit/domain/validate.test.ts` (NO_COVERAGE) |
+| TC-02 | `tests/unit/domain/validate.test.ts`, `tests/unit/domain/edge.test.ts` (shared employee rollup) |
+| TC-03 | `tests/unit/domain/validate.test.ts` (BELOW_MINIMUM causes) |
+| TC-04 | `tests/unit/domain/requirements.test.ts`, `tests/unit/domain/edge.test.ts` (sole employee fixed off, data-driven weekdays) |
+| TC-05 | `tests/unit/domain/requirements.test.ts`, `tests/unit/domain/edge.test.ts` (fixed off on closed holiday) |
+| TC-06 | `tests/unit/domain/requirements.test.ts`, `tests/unit/domain/edge.test.ts` (overlapping leaves) |
+| TC-07 | `tests/unit/domain/requirements.test.ts` |
+| TC-08 | `tests/unit/domain/requirements.test.ts` |
+| TC-09 | `tests/unit/domain/requirements.test.ts` |
+| TC-10 | `tests/unit/domain/validate.test.ts`, `tests/unit/domain/edge.test.ts` (60% + 50%, no shift window) |
+| TC-11 | `tests/unit/domain/validate.test.ts` |
+| TC-12 | `tests/unit/domain/validate.test.ts` |
+| TC-13 | `tests/unit/domain/validate.test.ts` |
+| TC-14 | `tests/unit/domain/suggest.test.ts` |
+| TC-15 | `tests/unit/domain/validate.test.ts`, `tests/unit/domain/edge.test.ts` (closed day, minStaff 0 cover) |
+| TC-16 | `tests/unit/domain/generate.test.ts`, `tests/unit/domain/edge.test.ts`, `tests/unit/components/roster-screen.test.tsx` |
+| TC-17 | `tests/unit/domain/generate.test.ts` |
+| TC-18 | `tests/integration/roster-api.test.ts`, `tests/unit/components/roster-screen.test.tsx`, `tests/unit/components/roster.test.tsx` |
+| TC-19 | `tests/integration/roster-api.test.ts`, `tests/unit/components/roster-screen.test.tsx` |
+| TC-20 | `tests/unit/domain/generate.test.ts`, `tests/unit/domain/edge.test.ts`, `tests/integration/roster-api.test.ts` |
+| TC-21 | `tests/unit/domain/fairness.test.ts`, `tests/unit/domain/edge.test.ts` (partial quota segments) |
+| TC-22 | `tests/integration/config-api.test.ts`, `tests/unit/components/{team,brands,assignments,calendars,overrides,settings}.test.tsx` |
+| TC-23 | `tests/integration/config-api.test.ts` |
+| TC-24 | `tests/unit/domain/impact.test.ts`, `tests/integration/impact-api.test.ts`, `tests/unit/components/phase6-roster.test.tsx` |
+| TC-25 | `tests/integration/roster-api.test.ts`, `tests/unit/components/availability.test.tsx` |
+| TC-26 | `tests/unit/domain/impact.test.ts`, `tests/integration/impact-api.test.ts`, `tests/unit/components/roster.test.tsx` |
+| TC-27 | `tests/unit/domain/suggest.test.ts`, `tests/integration/roster-api.test.ts`, `tests/unit/components/{roster,phase6-roster}.test.tsx` |
+| TC-28 | `tests/integration/roster-api.test.ts` (roster and conflict CSV content) |
+| TC-29 | `tests/unit/http.test.ts`, `tests/integration/api-conventions.test.ts`, `tests/integration/config-api.test.ts` |
+| TC-30 | `tests/unit/env.test.ts`, `tests/integration/db-guard.test.ts` |
+| TC-31 | `tests/unit/domain/seed.test.ts`, `tests/integration/roster-api.test.ts` |
+| TC-32 | `tests/unit/domain/coverage.test.ts`, `tests/unit/domain/edge.test.ts`, `tests/unit/components/roster-screen.test.tsx` (five-view parity) |
+| TC-33 | `tests/unit/domain/generate.test.ts`, `tests/unit/domain/edge.test.ts` (single-resource 365-day) |
+| TC-34 | `tests/integration/demo-reset.test.ts` |
+| TC-35 | Deferred to TASK-072 (axe-core; decision A) |
+| TC-36 | `tests/static/no-hardcoding.test.ts` |
+| TC-37 | `tests/unit/domain/generate.test.ts` |
+| TC-38 | `tests/unit/domain/validate.test.ts` |
+| TC-39 | `tests/unit/domain/dayStatus.test.ts`, `tests/unit/domain/edge.test.ts` |
+| TC-40 | `tests/integration/roster-api.test.ts`, `tests/unit/components/shell.test.tsx` (409 dialog) |
+| TC-41 | `tests/unit/domain/validate.test.ts` |
+| TC-42 | `tests/unit/domain/messages.test.ts`, `tests/unit/domain/validate.test.ts` |
+| TC-43 | `tests/unit/domain/seed.test.ts` (dedicated baseline test) |
+| TC-44 | `tests/unit/domain/impact.test.ts`, `tests/integration/roster-api.test.ts` |
+| TC-45 | `tests/integration/config-api.test.ts` (API duplicates/FK and direct database constraint checks) |
+| TC-46 | `tests/integration/roster-api.test.ts`, `tests/unit/components/roster-screen.test.tsx` |
+| TC-47 | `tests/unit/components/{field,shell}.test.tsx`, `tests/unit/lib/date.test.ts`, `tests/integration/{api-conventions,config-api}.test.ts` |
+| TC-48 | `tests/integration/config-api.test.ts` |
+| TC-49 | `tests/unit/http.test.ts`, `tests/integration/api-conventions.test.ts` |
+
+### 13.2 Component test id mapping
+
+| Old title | New id | Files |
+|---|---|---|
+| `TASK-050` base components, roster cell/delta | TC-18 | `badge`, `button`, `overlay`, `roster.test.tsx` |
+| `TASK-050` conflict card | TC-27 | `roster.test.tsx` |
+| `TASK-050` verdict card | TC-26 | `roster.test.tsx` |
+| `TASK-050` field/error summary | TC-47 | `field.test.tsx` |
+| `TASK-051` shell banner/nav/top bar | TC-18 | `shell.test.tsx` |
+| `TASK-051` month selector | TC-47 | `shell.test.tsx` |
+| `TASK-051` 409 dialog | TC-40 | `shell.test.tsx` |
+| `TASK-051` 429 banner | SEC-04 | `shell.test.tsx` |
+| `TASK-051` date helpers | TC-47 | `tests/unit/lib/date.test.ts` |
+| `TASK-052`…`TASK-054` config screens | TC-22 | `team`, `brands`, `assignments`, `calendars`, `overrides`, `settings` |
+| `TASK-055` availability screens | TC-25 | `availability.test.tsx` |
+| `TASK-060` roster screen generate/empty | TC-16 | `roster-screen.test.tsx` |
+| `TASK-060` company grid / five views | TC-32 | `roster-screen.test.tsx` |
+| `TASK-063` conflicts screen | TC-27 | `phase6-roster.test.tsx` |
+| `TASK-065` change lab | TC-24 | `phase6-roster.test.tsx` |
+
+### 13.3 SEC mapping
+
+| Test | Automated coverage / status |
+|---|---|
+| SEC-01 | `tests/integration/api-conventions.test.ts` checks `next.config.ts` headers (CSP, frame deny, nosniff, HSTS, referrer, permissions, no `X-Powered-By`, no `unsafe-eval` in production). Live response-header assertions on a running server are deferred to E2E/TASK-071. |
+| SEC-02 | `tests/integration/demo-reset.test.ts` (TC-34 rules) and `tests/static/security.test.ts` (server-only token, timing-safe hash compare, optional `.next/static` scan). Full grep of a fresh production bundle after build is deferred to TASK-071. |
+| SEC-03 | `tests/integration/db-guard.test.ts` and `tests/static/security.test.ts` (no `migrate reset`/`db push` in app code or scripts). |
+| SEC-04 | `tests/unit/rateLimiter.test.ts`, `tests/integration/demo-reset.test.ts`, `tests/unit/components/shell.test.tsx` (429 banner). |
+| SEC-05 | `tests/unit/logger.test.ts`. |
+| SEC-06 | `tests/integration/roster-api.test.ts` CSV export tests. |
+| SEC-07 | `tests/static/security.test.ts` (no `dangerouslySetInnerHTML`), `tests/unit/components/{brands,roster}.test.tsx` (HTML as text). E2E rendering is deferred to TASK-071. |
+| SEC-08 | `tests/static/security.test.ts` (only `NEXT_PUBLIC_APP_URL`, secret-like strings, `.env*` ignored). Full-history gitleaks scan stays a manual item in `SECURITY.md` checklist (TASK-074). |
+| SEC-09 | `tests/unit/http.test.ts`, `tests/integration/api-conventions.test.ts`, `tests/integration/demo-reset.test.ts`. |
+| SEC-10 | `tests/integration/api-conventions.test.ts` (generic 500, bad content type, no CORS) and `tests/unit/http.test.ts`. |
+
+### 13.4 Edge fixture and known gaps
+
+- `tests/fixtures/edge.ts` and `tests/unit/domain/edge.test.ts` cover the section 5 scheduling cases: partial-week quota segments, single-resource cover/quota violation, leap February and 31-day months, fixed off on holiday/sole-employee day, shared-employee rollup, covers on closed/minStaff-0 days, overlap without a shift window, overlapping leaves, two 50% heads, manual off replaced by FULL, backup-only cover removal, and data-driven weekdays. API rows of section 5 are covered by TC-18 (locked PATCH), TC-25 (multi-month leave), TC-47 (extra fields, bad shift), TC-48 (deactivated pod lead) and SEC-07 (script name).
+- Known gap: configuration screens show server validation errors as a form-level alert; mapping each server Zod issue to its field is not implemented. Field error wiring and error summary focus are tested in `field.test.tsx`.
+- Known gap: the change lab renders the raw impact preview result rather than `VerdictCard`; verdict labels are tested at component level and the end-to-end verdict flow is covered by E2E-03/E2E-04 in TASK-071.

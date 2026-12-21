@@ -7,8 +7,8 @@ import { ErrorSummary, FormField } from '@/components/ui/field';
 import { TextInput, Toggle, WeekdaySelect } from '@/components/ui/inputs';
 import { useState } from 'react';
 
-describe('TASK-050 form field', () => {
-  it('TASK-050 links the label, hint and error to the control', () => {
+describe('TC-47 form field', () => {
+  it('TC-47 links the label, hint and error to the control', () => {
     render(
       <FormField
         id="name"
@@ -29,7 +29,7 @@ describe('TASK-050 form field', () => {
     expect(screen.getByText('Name is required')).toHaveAttribute('role', 'alert');
   });
 
-  it('TASK-050 marks a required field for screen readers', () => {
+  it('TC-47 marks a required field for screen readers', () => {
     render(
       <FormField id="code" label="Code" required>
         {(props) => <TextInput {...props} />}
@@ -39,7 +39,7 @@ describe('TASK-050 form field', () => {
     expect(screen.getByText('(required)')).toBeInTheDocument();
   });
 
-  it('TASK-050 error summary lists the fields and takes focus', () => {
+  it('TC-47 error summary lists the fields and takes focus', () => {
     render(
       <ErrorSummary
         items={[
@@ -58,8 +58,8 @@ describe('TASK-050 form field', () => {
   });
 });
 
-describe('TASK-050 toggle and weekday select', () => {
-  it('TASK-050 toggle reports its state to assistive technology', async () => {
+describe('TC-47 toggle and weekday select', () => {
+  it('TC-47 toggle reports its state to assistive technology', async () => {
     const user = userEvent.setup();
     render(<Toggle id="repair" label="Auto-repair after saved changes" />);
 
@@ -69,7 +69,7 @@ describe('TASK-050 toggle and weekday select', () => {
     expect(toggle).toBeChecked();
   });
 
-  it('TASK-050 weekday select adds and removes a day', async () => {
+  it('TC-47 weekday select adds and removes a day', async () => {
     const user = userEvent.setup();
 
     function Wrapper() {

@@ -156,6 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div className="flex gap-2 px-2">
                     <input
                       type="month"
+                      aria-label="Choose another month"
                       value={otherMonth}
                       min="2020-01"
                       max="2035-12"
