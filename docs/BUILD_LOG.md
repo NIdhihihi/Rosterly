@@ -14,7 +14,7 @@
 - Fixed two deviations:
   - A cover on a non-operating process no longer counts in coverage `available` (A-08); `COVER_NOT_REQUIRED` is still raised and `required` stays 0. TC-15 edge test now also asserts `available: 0` and empty `availableEmployeeIds`.
   - Generator backup-cover candidates now apply the section 11 SC-04 tie-break (fewest changed entries) before employee code; regular working candidates (1 changed entry) beat backup-only candidates (2) when pod, brand and cover load tie. Added a TC-33 test.
-- Generator step 8 repair loop now removes GENERATED covers attached to a moved off when no untracked cover blocks the move, per DOMAIN_RULES 8 step 8. No dedicated scenario test: existing repair-loop tests cover bounds, determinism and zero iterations.
+- Generator step 8 repair loop cover removal was reviewed and left unchanged. A cover is attached to a flexible off only when no slack-feasible day exists in that week segment. The loop only moves an off inside the same segment, so the moved off cannot become feasible without a new cover. No reachable scenario can use the cover removal branch, so no untested code remains there.
 - Updated `TASKS.md`, `AGENTS.md`, `TEST_PLAN.md` TC mapping.
 
 **Checks**
@@ -26,6 +26,8 @@
 **Not checked**
 - Integration and E2E suites were not rerun; only pure domain code and tests changed, with no API, service, schema or UI changes.
 - Full service-layer review beyond `validate` call sites is left for TASK-078 (document consistency check).
+
+**Follow-up (same day):** Removed the repair-loop cover removal change after a scenario search found no reachable case for it; TC-15 and TC-33 fixes stay. Unit tests re-run after removal.
 
 **Next unchecked task:** TASK-074 — security checklist in a fresh session.
 
