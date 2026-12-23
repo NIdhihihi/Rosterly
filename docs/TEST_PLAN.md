@@ -286,10 +286,10 @@ All automated test titles now start with a TC or SEC id. Component tests were re
 | TC-30 | `tests/unit/env.test.ts`, `tests/integration/db-guard.test.ts` |
 | TC-31 | `tests/unit/domain/seed.test.ts`, `tests/integration/roster-api.test.ts` |
 | TC-32 | `tests/unit/domain/coverage.test.ts`, `tests/unit/domain/edge.test.ts`, `tests/unit/components/roster-screen.test.tsx` (five-view parity) |
-| TC-33 | `tests/unit/domain/generate.test.ts`, `tests/unit/domain/edge.test.ts` (single-resource 365-day) |
+| TC-33 | `tests/unit/domain/generate.test.ts` (also section 11 changed-entry backup ranking), `tests/unit/domain/edge.test.ts` (single-resource 365-day) |
 | TC-34 | `tests/integration/demo-reset.test.ts` |
 | TC-35 | `tests/e2e/a11y.spec.ts` (axe on main routes and dialogs with zero serious/critical violations, keyboard-only generate/edit/suggestion/publish, status without colour, 375 px no page-level sideways scroll). Manual screen-reader and visual colour checks stay in the TASK-080/TASK-082 QA list. |
-| TC-36 | `tests/static/no-hardcoding.test.ts` |
+| TC-36 | `tests/static/no-hardcoding.test.ts`; fresh-session domain review recorded in `BUILD_LOG.md` 2026-12-23 |
 | TC-37 | `tests/unit/domain/generate.test.ts` |
 | TC-38 | `tests/unit/domain/validate.test.ts` |
 | TC-39 | `tests/unit/domain/dayStatus.test.ts`, `tests/unit/domain/edge.test.ts` |

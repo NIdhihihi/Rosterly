@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-23 — TASK-073 hardcoding scan and domain review
+
+**Done**
+- Ran `tests/static/no-hardcoding.test.ts` (TC-36): all 4 tests passed (seed names, weekday names, holiday dates, staffing/week-start literals).
+- Fresh-session review of `src/domain` against `docs/DOMAIN_RULES.md` sections 3–13 and the service callers of `validate`: requirements resolution, day-status rows, coverage and brand status, conflict catalogue/causes/dedupe/ordering, HC-05, weekly quota, conflict ids, suggestion candidate pool/ranking/deltas, impact verdicts, dates and week segmentation, message catalogue, determinism and purity. No clock, randomness or hardcoded business values found in domain code. Suggestion request descriptors omit `expectedRevision` by design; both UI callers add the current revision on submit.
+- Fixed two deviations:
+  - A cover on a non-operating process no longer counts in coverage `available` (A-08); `COVER_NOT_REQUIRED` is still raised and `required` stays 0. TC-15 edge test now also asserts `available: 0` and empty `availableEmployeeIds`.
+  - Generator backup-cover candidates now apply the section 11 SC-04 tie-break (fewest changed entries) before employee code; regular working candidates (1 changed entry) beat backup-only candidates (2) when pod, brand and cover load tie. Added a TC-33 test.
+- Generator step 8 repair loop now removes GENERATED covers attached to a moved off when no untracked cover blocks the move, per DOMAIN_RULES 8 step 8. No dedicated scenario test: existing repair-loop tests cover bounds, determinism and zero iterations.
+- Updated `TASKS.md`, `AGENTS.md`, `TEST_PLAN.md` TC mapping.
+
+**Checks**
+- `npm run lint` passed with 0 errors.
+- `npm run typecheck` passed.
+- `npm run test:unit`: 33 files, 156 tests passed (includes static scan; 1 new test).
+- Targeted domain tests (edge, generate, seed, no-hardcoding): 4 files, 27 tests passed.
+
+**Not checked**
+- Integration and E2E suites were not rerun; only pure domain code and tests changed, with no API, service, schema or UI changes.
+- Full service-layer review beyond `validate` call sites is left for TASK-078 (document consistency check).
+
+**Next unchecked task:** TASK-074 — security checklist in a fresh session.
+
 ## 2026-12-23 — TASK-072 accessibility pass and axe check
 
 **Done**

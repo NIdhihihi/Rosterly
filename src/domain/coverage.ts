@@ -73,7 +73,9 @@ export function buildCoverage(roster: RosterState, config: EngineConfig): Covera
       for (const employee of activeEmployees) {
         const status = entryByKey.get(`${employee.id}|${date}`);
         if (status !== 'WORKING') continue;
-        if (regular.has(employee.id) || covers.has(employee.id)) availableIds.push(employee.id);
+        // A cover on a non-operating date is ignored for coverage (A-08).
+        const covered = requirement?.operates === true && covers.has(employee.id);
+        if (regular.has(employee.id) || covered) availableIds.push(employee.id);
       }
       availableIds.sort((a, b) => {
         const ca = activeEmployeeById.get(a)?.employeeCode ?? '';

@@ -204,7 +204,12 @@ describe('edge cases', () => {
     const cell = computeCoverage(roster, config).cells.find(
       (item) => item.processId === 'p1' && item.date === '2026-12-06',
     );
-    expect(cell).toMatchObject({ required: 0, status: 'NOT_REQUIRED' });
+    expect(cell).toMatchObject({
+      required: 0,
+      available: 0,
+      availableEmployeeIds: [],
+      status: 'NOT_REQUIRED',
+    });
   });
 
   it('TC-15 raises COVER_NOT_REQUIRED when a minStaff 0 override is set and a cover exists', () => {

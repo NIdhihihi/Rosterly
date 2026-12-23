@@ -282,6 +282,33 @@ describe('generator', () => {
     ).toBe(true);
   });
 
+  it('TC-33 ranks backup candidates by section 11, preferring fewer changed entries before code', () => {
+    const config = baseConfig({
+      settings: { ...baseSettings, defaultWeeklyOffsPerWeek: 0, generatorUsesBackupCover: true },
+      processes: [
+        makeProcess('p1', 'b1', 'pt1', 'always', { minStaffDefault: 1 }),
+        makeProcess('p2', 'b1', 'pt1', 'always', { minStaffDefault: 0 }),
+      ],
+      employees: [
+        makeEmployee('e1', { employeeCode: 'E1', weeklyOffsPerWeek: 1 }),
+        makeEmployee('reg', { employeeCode: 'Z1' }),
+        makeEmployee('bak', { employeeCode: 'A1' }),
+      ],
+      assignments: [
+        makeAssignment('a1', 'e1', 'p1'),
+        makeAssignment('a2', 'reg', 'p2', 50),
+        makeAssignment('a3', 'bak', 'p1', 100, true),
+      ],
+    });
+    const result = generate(
+      config,
+      { leaves: [], compOffs: [], unavailability: [] },
+      { month: '2026-12', mode: 'FULL' },
+    );
+    const cover = result.roster.covers.find((item) => item.processId === 'p1');
+    expect(cover?.employeeId).toBe('reg');
+  });
+
   it('TC-37 keeps the repair loop bounded and deterministic', () => {
     const config = baseConfig({
       settings: {

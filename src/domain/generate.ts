@@ -307,6 +307,7 @@ function tryBackupCovers(
         samePod: boolean;
         sameBrand: boolean;
         coverLoad: number;
+        changedEntries: number;
       }> = [];
       for (const candidate of activeEmployeeList) {
         if (candidate.id === employee.id) continue;
@@ -380,13 +381,19 @@ function tryBackupCovers(
           samePod: candidate.podId === employee.podId,
           sameBrand,
           coverLoad,
+          // A backup-only cover also changes the employee's day status (SC-04).
+          changedEntries: backupOnly ? 2 : 1,
         });
       }
+      // All eligible candidates keep the same error count; the remaining
+      // section 11 keys apply in order: pod, brand, cover load, changed
+      // entries, employee code, id.
       candidates.sort(
         (a, b) =>
           (a.samePod ? 0 : 1) - (b.samePod ? 0 : 1) ||
           (a.sameBrand ? 0 : 1) - (b.sameBrand ? 0 : 1) ||
           a.coverLoad - b.coverLoad ||
+          a.changedEntries - b.changedEntries ||
           (a.employee.employeeCode < b.employee.employeeCode
             ? -1
             : a.employee.employeeCode > b.employee.employeeCode
@@ -633,6 +640,8 @@ export function generate(
   );
 
   const segments = weekSegments(dates, config.settings.weekStartsOn);
+  // Covers attached while placing a flexible off, keyed by employee|date of the off.
+  const offAttachedCovers = new Map<string, CoverAssignment[]>();
   for (const employee of flexibleEmployees) {
     const quota = flexibleQuota(employee);
     for (const segment of segments) {
@@ -725,6 +734,12 @@ export function generate(
         }
         if (!chosen) break;
         for (const cover of chosen.covers) applyCoverToPlan(config, entries, covers, cover);
+        if (chosen.covers.length > 0) {
+          offAttachedCovers.set(
+            key(employee.id, chosen.date),
+            chosen.covers.map((cover) => ({ ...cover })),
+          );
+        }
         entries.set(key(employee.id, chosen.date), {
           employeeId: employee.id,
           date: chosen.date,
@@ -812,12 +827,19 @@ export function generate(
                 )
               )
                 continue;
-              if (
-                roster.covers.some(
-                  (cover) => cover.employeeId === other.id && cover.date === offDate,
-                )
-              )
-                continue;
+              const attached = offAttachedCovers.get(key(other.id, offDate)) ?? [];
+              const otherOffCovers = roster.covers.filter(
+                (cover) => cover.employeeId === other.id && cover.date === offDate,
+              );
+              const isAttached = (cover: CoverAssignment): boolean =>
+                attached.some(
+                  (item) =>
+                    item.processId === cover.processId &&
+                    item.employeeId === cover.employeeId &&
+                    item.date === cover.date,
+                );
+              if (otherOffCovers.some((cover) => !isAttached(cover))) continue;
+              const removals = otherOffCovers.filter(isAttached);
               const candidate: RosterState = {
                 ...roster,
                 entries: roster.entries.map((entry) => {
@@ -829,6 +851,7 @@ export function generate(
                     return { ...entry, status: 'WEEKLY_OFF' };
                   return entry;
                 }),
+                covers: roster.covers.filter((cover) => !removals.includes(cover)),
               };
               const candidateConflicts = validate(candidate, config);
               if (severityCounts(candidateConflicts).errors < beforeErrors) {

@@ -15,7 +15,7 @@ This file tells you where to start and what not to break. The detailed rules are
 
 ## What to build now
 
-Follow `docs/TASKS.md`. TASK-072 is complete. Start at **TASK-073** in Phase 7.
+Follow `docs/TASKS.md`. TASK-073 is complete. Start at **TASK-074** in Phase 7.
 The target is a deployed, working app before the expected submission deadline on **Fri 18 Dec 2026 morning** (owner deadline recorded in `docs/ASSUMPTIONS.md` A-13). If time slips, apply the cut order in `PRD.md` section 5 and say what was cut.
 
 ## Non-negotiables (the usual agent mistakes)
