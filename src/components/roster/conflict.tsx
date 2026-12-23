@@ -52,9 +52,13 @@ export function SuggestionCard({
   applyDisabledReason,
 }: SuggestionCardProps) {
   return (
-    <div className="rounded-card border-border bg-bg border p-3">
+    <div
+      role="group"
+      aria-label={`Suggestion ${index}: ${type}`}
+      className="rounded-card border-border bg-bg border p-3"
+    >
       <p className="text-muted text-[11px] font-semibold tracking-wide uppercase">
-        Suggestion {index} · {type}
+        <span>Suggestion {index}</span> · <span>{type}</span>
       </p>
       <p className="text-text mt-1 text-sm">{text}</p>
       {delta ? <div className="mt-1">{<DeltaSummary delta={delta} />}</div> : null}
@@ -164,10 +168,11 @@ export function VerdictCard({
   const Icon = VERDICT_ICON[verdict];
   return (
     <div className={cn('rounded-card border p-3', VERDICT_TONE[verdict], className)}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Icon className="h-4 w-4" aria-hidden="true" />
         <p className="text-sm font-semibold">{brandName}</p>
         <VerdictBadge verdict={verdict} />
+        <span className="text-[11px] font-semibold tracking-wide">{verdict}</span>
       </div>
       <p className="mt-1 text-sm">{summary}</p>
       {reasons.length > 0 ? (

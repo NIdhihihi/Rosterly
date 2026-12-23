@@ -36,6 +36,11 @@ export function monthOf(value: string): string {
   return value.slice(0, 7);
 }
 
+/** True when the value is a valid roster month inside 2020-01 ... 2035-12 (A-21). */
+export function isValidMonth(value: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && value >= '2020-01' && value <= '2035-12';
+}
+
 /** First day of a `YYYY-MM` month as `YYYY-MM-DD`. */
 export function firstDayOfMonth(month: string): string {
   return `${month}-01`;

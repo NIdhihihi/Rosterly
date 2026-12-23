@@ -118,7 +118,39 @@ describe('TC-24 change lab', () => {
           });
         }
         if (url === '/api/v1/impact-preview' && init?.method === 'POST') {
-          return jsonResponse({ month: '2026-12', impact: { verdict: 'BREACHED' } });
+          return jsonResponse({
+            month: '2026-12',
+            impact: {
+              added: [
+                {
+                  id: 'conflict-1',
+                  code: 'NO_COVERAGE',
+                  severity: 'ERROR',
+                  isRollup: false,
+                  scope: { date: '2026-12-16', processId: 'proc-a' },
+                  explanation: 'No employee is available.',
+                },
+              ],
+              removed: [],
+              unchangedCount: 0,
+              perBrandVerdicts: [
+                {
+                  brandId: 'brand-a',
+                  brandName: 'Brand A',
+                  verdict: 'BREACHED',
+                  reasons: [
+                    {
+                      processId: 'proc-a',
+                      date: '2026-12-16',
+                      before: 'AT_MINIMUM',
+                      after: 'GAP',
+                    },
+                  ],
+                },
+              ],
+              crossBrand: [],
+            },
+          });
         }
         if (url === '/api/v1/leaves' && init?.method === 'POST') {
           return jsonResponse({ item: { id: 'leave-1', status: 'APPROVED' }, impact: [] }, 201);

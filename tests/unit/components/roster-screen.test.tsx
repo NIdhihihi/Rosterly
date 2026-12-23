@@ -281,7 +281,9 @@ describe('TC-32 roster views', () => {
     expect(screen.getByText('Leave')).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Brand' }));
-    expect(await screen.findByRole('link', { name: '1/1' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /Process A, 1 Dec 2026, 1 of 1, at minimum/ }),
+    ).toBeInTheDocument();
   });
 });
 

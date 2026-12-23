@@ -25,6 +25,19 @@ function originSuffix(origin: Origin): string {
   return '';
 }
 
+/** Shared accessible name for one day cell across the roster views. */
+export function rosterCellLabel(
+  employeeName: string,
+  dateLabel: string,
+  status: DayStatus,
+  origin: Origin,
+  hasCover = false,
+): string {
+  return `${employeeName}, ${dateLabel}, ${dayStatusLabel(status)}${originSuffix(origin)}${
+    hasCover ? ', has a cover' : ''
+  }`;
+}
+
 /** One day cell. The accessible name carries employee, date, status and origin. */
 export function RosterCell({
   employeeName,
@@ -34,9 +47,7 @@ export function RosterCell({
   hasCover = false,
   onOpen,
 }: RosterCellProps) {
-  const label = `${employeeName}, ${dateLabel}, ${dayStatusLabel(status)}${originSuffix(origin)}${
-    hasCover ? ', has a cover' : ''
-  }`;
+  const label = rosterCellLabel(employeeName, dateLabel, status, origin, hasCover);
 
   return (
     <button

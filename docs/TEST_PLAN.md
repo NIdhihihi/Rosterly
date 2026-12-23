@@ -328,13 +328,13 @@ All automated test titles now start with a TC or SEC id. Component tests were re
 
 | Test | Automated coverage / status |
 |---|---|
-| SEC-01 | `tests/integration/api-conventions.test.ts` checks `next.config.ts` headers (CSP, frame deny, nosniff, HSTS, referrer, permissions, no `X-Powered-By`, no `unsafe-eval` in production). Live response-header assertions on a running server are deferred to E2E/TASK-071. |
-| SEC-02 | `tests/integration/demo-reset.test.ts` (TC-34 rules) and `tests/static/security.test.ts` (server-only token, timing-safe hash compare, optional `.next/static` scan). Full grep of a fresh production bundle after build is deferred to TASK-071. |
+| SEC-01 | `tests/integration/api-conventions.test.ts` checks `next.config.ts` headers (CSP, frame deny, nosniff, HSTS, referrer, permissions, no `X-Powered-By`, no `unsafe-eval` in production). `tests/e2e/security.spec.ts` checks the live production-server responses on `/` and `/api/health`. |
+| SEC-02 | `tests/integration/demo-reset.test.ts` (TC-34 rules), `tests/static/security.test.ts` (server-only token, timing-safe hash compare, optional `.next/static` scan), and `tests/e2e/security.spec.ts` (fresh production `.next/static` scan). |
 | SEC-03 | `tests/integration/db-guard.test.ts` and `tests/static/security.test.ts` (no `migrate reset`/`db push` in app code or scripts). |
 | SEC-04 | `tests/unit/rateLimiter.test.ts`, `tests/integration/demo-reset.test.ts`, `tests/unit/components/shell.test.tsx` (429 banner). |
 | SEC-05 | `tests/unit/logger.test.ts`. |
 | SEC-06 | `tests/integration/roster-api.test.ts` CSV export tests. |
-| SEC-07 | `tests/static/security.test.ts` (no `dangerouslySetInnerHTML`), `tests/unit/components/{brands,roster}.test.tsx` (HTML as text). E2E rendering is deferred to TASK-071. |
+| SEC-07 | `tests/static/security.test.ts` (no `dangerouslySetInnerHTML`), `tests/unit/components/{brands,roster}.test.tsx` (HTML as text), and `tests/e2e/security.spec.ts` (live rendering of brand, employee and conflict text). |
 | SEC-08 | `tests/static/security.test.ts` (only `NEXT_PUBLIC_APP_URL`, secret-like strings, `.env*` ignored). Full-history gitleaks scan stays a manual item in `SECURITY.md` checklist (TASK-074). |
 | SEC-09 | `tests/unit/http.test.ts`, `tests/integration/api-conventions.test.ts`, `tests/integration/demo-reset.test.ts`. |
 | SEC-10 | `tests/integration/api-conventions.test.ts` (generic 500, bad content type, no CORS) and `tests/unit/http.test.ts`. |
@@ -343,4 +343,4 @@ All automated test titles now start with a TC or SEC id. Component tests were re
 
 - `tests/fixtures/edge.ts` and `tests/unit/domain/edge.test.ts` cover the section 5 scheduling cases: partial-week quota segments, single-resource cover/quota violation, leap February and 31-day months, fixed off on holiday/sole-employee day, shared-employee rollup, covers on closed/minStaff-0 days, overlap without a shift window, overlapping leaves, two 50% heads, manual off replaced by FULL, backup-only cover removal, and data-driven weekdays. API rows of section 5 are covered by TC-18 (locked PATCH), TC-25 (multi-month leave), TC-47 (extra fields, bad shift), TC-48 (deactivated pod lead) and SEC-07 (script name).
 - Known gap: configuration screens show server validation errors as a form-level alert; mapping each server Zod issue to its field is not implemented. Field error wiring and error summary focus are tested in `field.test.tsx`.
-- Known gap: the change lab renders the raw impact preview result rather than `VerdictCard`; verdict labels are tested at component level and the end-to-end verdict flow is covered by E2E-03/E2E-04 in TASK-071.
+- Closed in TASK-071: the change lab now renders `VerdictCard` with verdict codes, reasons and the conflict delta; E2E-03 and E2E-04 cover the end-to-end verdict flows.

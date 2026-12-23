@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/apiClient';
 import { addDays, daysInMonth, firstDayOfMonth, formatDateLabel, weekdayOf } from '@/lib/date';
-import { RosterCell, Legend, RowHeader } from '@/components/roster/cell';
+import { RosterCell, Legend, RowHeader, rosterCellLabel } from '@/components/roster/cell';
+import { ProcessDayInspector } from '@/components/roster/process-day-inspector';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle, StatCard } from '@/components/ui/card';
 import { EmptyState, Spinner } from '@/components/ui/feedback';
@@ -144,6 +145,13 @@ interface DeltaConflict {
   isRollup?: boolean;
 }
 
+function coverageStatusLabel(status: CoverageCell['status']): string {
+  if (status === 'GAP') return 'gap';
+  if (status === 'AT_MINIMUM') return 'at minimum';
+  if (status === 'COVERED') return 'covered';
+  return 'not required';
+}
+
 function formatDelta(
   delta: { added: DeltaConflict[]; removed: DeltaConflict[] } | undefined,
 ): string | null {
@@ -169,9 +177,13 @@ const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export function RosterScreen({
   month,
   initialView = 'company',
+  initialProcessId,
+  initialDate,
 }: {
   month: string;
   initialView?: 'company' | 'pod' | 'brand' | 'process' | 'employee';
+  initialProcessId?: string;
+  initialDate?: string;
 }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -186,9 +198,15 @@ export function RosterScreen({
   const [view, setView] = useState(initialView);
   const [podId, setPodId] = useState('');
   const [brandId, setBrandId] = useState('');
-  const [processId, setProcessId] = useState('');
+  const [processId, setProcessId] = useState(initialProcessId ?? '');
   const [employeeId, setEmployeeId] = useState('');
   const [inspector, setInspector] = useState<{ employeeId: string; date: string } | null>(null);
+  const [coverageInspector, setCoverageInspector] = useState<{
+    processId: string;
+    date: string;
+  } | null>(
+    initialProcessId && initialDate ? { processId: initialProcessId, date: initialDate } : null,
+  );
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [mutationLoading, setMutationLoading] = useState(false);
   const [coverProcessId, setCoverProcessId] = useState('');
@@ -1047,6 +1065,7 @@ export function RosterScreen({
                             {cell ? (
                               <Link
                                 href={`/rosters/${month}?view=process&processId=${process.id}&date=${date}`}
+                                aria-label={`${process.name}, ${formatDateLabel(date)}, ${cell.available} of ${cell.required}, ${coverageStatusLabel(cell.status)}`}
                                 className="text-xs"
                               >
                                 {cell.status === 'NOT_REQUIRED'
@@ -1190,6 +1209,21 @@ export function RosterScreen({
                       return (
                         <div
                           key={date}
+                          role="group"
+                          aria-label={
+                            entry
+                              ? rosterCellLabel(
+                                  employee.fullName,
+                                  formatDateLabel(date),
+                                  entry.status,
+                                  entry.origin,
+                                  covers.some(
+                                    (cover) =>
+                                      cover.employeeId === employee.id && cover.date === date,
+                                  ),
+                                )
+                              : `${employee.fullName}, ${formatDateLabel(date)}, no entry`
+                          }
                           className="border-border min-h-20 rounded-[4px] border p-1 text-xs"
                         >
                           <p className="text-muted">{Number(date.slice(-2))}</p>
@@ -1240,6 +1274,33 @@ export function RosterScreen({
           </Button>
         ) : null}
       </Drawer>
+
+      {coverageInspector
+        ? (() => {
+            const process = processes.find((item) => item.id === coverageInspector.processId);
+            if (!process) return null;
+            const cell = (data.coverage.cells ?? []).find(
+              (item) =>
+                item.processId === coverageInspector.processId &&
+                item.date === coverageInspector.date,
+            );
+            return (
+              <ProcessDayInspector
+                month={month}
+                process={process}
+                date={coverageInspector.date}
+                cell={cell}
+                employees={employees}
+                assignments={assignments}
+                entries={entries}
+                conflicts={data.conflicts ?? []}
+                revision={data.roster.revision}
+                onClose={() => setCoverageInspector(null)}
+                onChanged={() => load()}
+              />
+            );
+          })()
+        : null}
 
       {inspector
         ? (() => {

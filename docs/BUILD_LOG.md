@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-21 — TASK-071 end-to-end flows and live security checks
+
+**Done**
+- Added Playwright production-server setup: `playwright.config.ts` starts `next start` on `127.0.0.1:3000` with the guarded test database, one worker and a global setup that seeds `seed-dataset` and generates December 2026. DB helpers run through `tests/e2e/db-cli.ts` with `tsx` so Prisma and `@/` imports work outside Vite.
+- Added `tests/e2e/flows.spec.ts` for E2E-01…E2E-07 and `tests/e2e/security.spec.ts` for live SEC-01 headers, SEC-02 built-bundle token scan and SEC-07 HTML-as-text rendering.
+- Closed UI gaps found by the flows: process-day inspector drawer; invalid month URLs show the not-found page; readable conflicts/change-lab screens with names, filters, verdict cards, reasons, conflict delta and correct CSV link; coverage links carry status in their accessible names; employee view uses the same cell labels as the roster grid.
+- Fixed the unavailability change type to match the API (`UNAVAILABILITY_ADD`) and added stable suggestion group labels for accessible Apply targeting.
+- Updated `TASKS.md`, `AGENTS.md` and `TEST_PLAN.md`; next task is TASK-072.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npm run lint` passed with 0 errors.
+- `npm run build` passed.
+- `npm run test:unit` passed: 33 files, 155 tests (re-run after TASK-071 UI changes).
+- `npx playwright test` per test on the production build: E2E-01…E2E-07, SEC-01, SEC-02, SEC-07 and the existing API/browser smoke tests all passed.
+
+**Not checked**
+- Full integration suite was not rerun (hosted test database is slow; no service/API logic changed except the change-lab request type already covered by E2E-04).
+- TC-35 axe-core is deferred to TASK-072.
+
+**Next unchecked task:** TASK-072 — Accessibility pass and axe check.
+
 ## 2026-12-21 — TASK-070 test completion and audit
 
 **Done**
