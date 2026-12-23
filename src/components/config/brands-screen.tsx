@@ -480,6 +480,7 @@ export function BrandsScreen() {
           <div className="flex items-center gap-2">
             <Select
               id="process-brand-filter"
+              aria-label="Filter processes by brand"
               options={[{ value: '', label: 'All brands' }, ...brandOptions]}
               value={brandFilter}
               onChange={(e) => setBrandFilter(e.target.value)}

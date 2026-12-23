@@ -228,94 +228,100 @@ export function RosterScreen({
   const [auditCursor, setAuditCursor] = useState<string | null>(null);
   const [mutationDelta, setMutationDelta] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    setNotFound(false);
-    try {
-      const [
-        rosterRes,
-        podsRes,
-        employeesRes,
-        assignmentsRes,
-        brandsRes,
-        processesRes,
-        calendarsRes,
-      ] = await Promise.all([
-        apiFetch(`/api/v1/rosters/${month}`),
-        apiFetch('/api/v1/pods'),
-        apiFetch('/api/v1/employees'),
-        apiFetch('/api/v1/assignments'),
-        apiFetch('/api/v1/brands'),
-        apiFetch('/api/v1/processes'),
-        apiFetch('/api/v1/calendars'),
-      ]);
-
-      if (!podsRes.ok || !employeesRes.ok || !assignmentsRes.ok) {
-        setError('Could not load roster configuration.');
-        return;
-      }
-
-      const [podsJson, employeesJson, assignmentsJson, brandsJson, processesJson, calendarsJson] =
-        await Promise.all([
-          podsRes.json(),
-          employeesRes.json(),
-          assignmentsRes.json(),
-          brandsRes.json(),
-          processesRes.json(),
-          calendarsRes.json(),
+  const load = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoading(true);
+      setError(null);
+      setNotFound(false);
+      try {
+        const [
+          rosterRes,
+          podsRes,
+          employeesRes,
+          assignmentsRes,
+          brandsRes,
+          processesRes,
+          calendarsRes,
+        ] = await Promise.all([
+          apiFetch(`/api/v1/rosters/${month}`),
+          apiFetch('/api/v1/pods'),
+          apiFetch('/api/v1/employees'),
+          apiFetch('/api/v1/assignments'),
+          apiFetch('/api/v1/brands'),
+          apiFetch('/api/v1/processes'),
+          apiFetch('/api/v1/calendars'),
         ]);
-      setPods(Array.isArray(podsJson?.items) ? (podsJson.items as Pod[]) : []);
-      setEmployees(
-        Array.isArray(employeesJson?.items)
-          ? (employeesJson.items as Employee[]).filter((employee) => employee.isActive)
-          : [],
-      );
-      setAssignments(
-        Array.isArray(assignmentsJson?.items) ? (assignmentsJson.items as Assignment[]) : [],
-      );
-      setBrands(
-        Array.isArray(brandsJson?.items)
-          ? (brandsJson.items as Brand[]).filter((brand) => brand.isActive)
-          : [],
-      );
-      setProcesses(
-        Array.isArray(processesJson?.items)
-          ? (processesJson.items as Process[]).filter((process) => process.isActive)
-          : [],
-      );
-      setCalendars(Array.isArray(calendarsJson?.items) ? (calendarsJson.items as Calendar[]) : []);
-      setPodId((current) => current || (podsJson?.items?.[0]?.id ?? ''));
-      setBrandId(
-        (current) =>
-          current || (brandsJson?.items?.find((brand: Brand) => brand.isActive)?.id ?? ''),
-      );
-      setProcessId(
-        (current) =>
-          current || (processesJson?.items?.find((process: Process) => process.isActive)?.id ?? ''),
-      );
-      setEmployeeId(
-        (current) =>
-          current ||
-          (employeesJson?.items?.find((employee: Employee) => employee.isActive)?.id ?? ''),
-      );
 
-      if (rosterRes.status === 404) {
-        setData(null);
-        setNotFound(true);
-        return;
+        if (!podsRes.ok || !employeesRes.ok || !assignmentsRes.ok) {
+          setError('Could not load roster configuration.');
+          return;
+        }
+
+        const [podsJson, employeesJson, assignmentsJson, brandsJson, processesJson, calendarsJson] =
+          await Promise.all([
+            podsRes.json(),
+            employeesRes.json(),
+            assignmentsRes.json(),
+            brandsRes.json(),
+            processesRes.json(),
+            calendarsRes.json(),
+          ]);
+        setPods(Array.isArray(podsJson?.items) ? (podsJson.items as Pod[]) : []);
+        setEmployees(
+          Array.isArray(employeesJson?.items)
+            ? (employeesJson.items as Employee[]).filter((employee) => employee.isActive)
+            : [],
+        );
+        setAssignments(
+          Array.isArray(assignmentsJson?.items) ? (assignmentsJson.items as Assignment[]) : [],
+        );
+        setBrands(
+          Array.isArray(brandsJson?.items)
+            ? (brandsJson.items as Brand[]).filter((brand) => brand.isActive)
+            : [],
+        );
+        setProcesses(
+          Array.isArray(processesJson?.items)
+            ? (processesJson.items as Process[]).filter((process) => process.isActive)
+            : [],
+        );
+        setCalendars(
+          Array.isArray(calendarsJson?.items) ? (calendarsJson.items as Calendar[]) : [],
+        );
+        setPodId((current) => current || (podsJson?.items?.[0]?.id ?? ''));
+        setBrandId(
+          (current) =>
+            current || (brandsJson?.items?.find((brand: Brand) => brand.isActive)?.id ?? ''),
+        );
+        setProcessId(
+          (current) =>
+            current ||
+            (processesJson?.items?.find((process: Process) => process.isActive)?.id ?? ''),
+        );
+        setEmployeeId(
+          (current) =>
+            current ||
+            (employeesJson?.items?.find((employee: Employee) => employee.isActive)?.id ?? ''),
+        );
+
+        if (rosterRes.status === 404) {
+          setData(null);
+          setNotFound(true);
+          return;
+        }
+        if (!rosterRes.ok) {
+          setError(await readError(rosterRes));
+          return;
+        }
+        setData((await rosterRes.json()) as RosterData);
+      } catch {
+        setError('Network error. Check your connection and retry.');
+      } finally {
+        if (!options?.silent) setLoading(false);
       }
-      if (!rosterRes.ok) {
-        setError(await readError(rosterRes));
-        return;
-      }
-      setData((await rosterRes.json()) as RosterData);
-    } catch {
-      setError('Network error. Check your connection and retry.');
-    } finally {
-      setLoading(false);
-    }
-  }, [month]);
+    },
+    [month],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0);
@@ -375,7 +381,7 @@ export function RosterScreen({
         conflicts: Conflict[];
       };
       setMutationDelta(formatDelta(json.delta));
-      await load();
+      await load({ silent: true });
       const updatedByKey = new Map(
         json.entries.map((entry) => [`${entry.employeeId}|${entry.date}`, entry]),
       );
@@ -414,7 +420,7 @@ export function RosterScreen({
         setMutationError(await readError(response));
         return;
       }
-      await load();
+      await load({ silent: true });
     } catch {
       setMutationError('Network error. Try again.');
     } finally {
@@ -445,7 +451,7 @@ export function RosterScreen({
         setMutationError(await readError(response));
         return;
       }
-      await load();
+      await load({ silent: true });
     } catch {
       setMutationError('Network error. Try again.');
     } finally {
@@ -643,7 +649,7 @@ export function RosterScreen({
         <EmptyState
           title="Something went wrong"
           description={error}
-          action={<Button onClick={load}>Retry</Button>}
+          action={<Button onClick={() => void load()}>Retry</Button>}
         />
       </div>
     );
@@ -1065,7 +1071,7 @@ export function RosterScreen({
                             {cell ? (
                               <Link
                                 href={`/rosters/${month}?view=process&processId=${process.id}&date=${date}`}
-                                aria-label={`${process.name}, ${formatDateLabel(date)}, ${cell.available} of ${cell.required}, ${coverageStatusLabel(cell.status)}`}
+                                aria-label={`${process.name}, ${formatDateLabel(date)}, ${cell.available} of ${cell.required}, ${coverageStatusLabel(cell.status)}, showing ${cell.available}/${cell.required}`}
                                 className="text-xs"
                               >
                                 {cell.status === 'NOT_REQUIRED'

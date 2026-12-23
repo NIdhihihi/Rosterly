@@ -232,6 +232,7 @@ export function OverridesScreen() {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               id="override-process-filter"
+              aria-label="Filter overrides by process"
               options={[{ value: '', label: 'All processes' }, ...processOptions]}
               value={processFilter}
               onChange={(e) => setProcessFilter(e.target.value)}

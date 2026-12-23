@@ -253,6 +253,7 @@ export function AssignmentsScreen() {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               id="brand-filter"
+              aria-label="Filter assignments by brand"
               options={[
                 { value: '', label: 'All brands' },
                 ...brands.map((b) => ({ value: b.id, label: b.name })),
@@ -262,6 +263,7 @@ export function AssignmentsScreen() {
             />
             <Select
               id="pod-filter"
+              aria-label="Filter assignments by pod"
               options={[
                 { value: '', label: 'All pods' },
                 ...pods.map((p) => ({ value: p.id, label: p.name })),

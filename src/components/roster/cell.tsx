@@ -35,7 +35,7 @@ export function rosterCellLabel(
 ): string {
   return `${employeeName}, ${dateLabel}, ${dayStatusLabel(status)}${originSuffix(origin)}${
     hasCover ? ', has a cover' : ''
-  }`;
+  }, marked ${dayStatusShort(status)}`;
 }
 
 /** One day cell. The accessible name carries employee, date, status and origin. */

@@ -41,7 +41,9 @@ describe('TC-18 roster cell', () => {
     );
 
     expect(
-      screen.getByRole('button', { name: 'Employee A, 10 Dec 2026, Weekly off, set by you' }),
+      screen.getByRole('button', {
+        name: 'Employee A, 10 Dec 2026, Weekly off, set by you, marked OFF',
+      }),
     ).toBeInTheDocument();
   });
 
@@ -58,7 +60,7 @@ describe('TC-18 roster cell', () => {
 
     expect(
       screen.getByRole('button', {
-        name: 'Employee B, 11 Dec 2026, Leave, locked, has a cover',
+        name: 'Employee B, 11 Dec 2026, Leave, locked, has a cover, marked LV',
       }),
     ).toBeInTheDocument();
   });

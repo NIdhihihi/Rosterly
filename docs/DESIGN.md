@@ -307,8 +307,8 @@ Touch targets ≥ 44 × 44 px. The sticky column must not hide the focused cell 
 
 ## 9. Accessibility (WCAG 2.1 AA)
 
-- Roster grid uses `role="grid"` with roving tabindex: arrow keys move, Enter/Space opens the inspector, Esc closes it.
-- Cell accessible name: "Riya Shah, 16 December, Weekly off, manual" / "…, Leave, locked from approved leave".
+- Roster grid cells are native `<button>` elements in normal tab order: Enter/Space opens the inspector, Esc closes it and returns focus to the cell. No custom `role="grid"` roving tabindex in v1 (TASK-072 decision A); the grid container scrolls sideways and keyboard focus scrolls the cell into view.
+- Cell accessible name: "Riya Shah, 16 December, Weekly off, manual, marked OFF" / "…, Leave, locked, marked LV". The visible short code is included as a separate word so the accessible name contains the visible text (axe `label-content-name-mismatch` ignores parentheticals).
 - Status never by colour alone: letter, icon, text label.
 - Forms: visible labels, errors announced (`role="alert"`), `aria-describedby`, error summary focused on submit failure.
 - Severity and verdict carry text and icons.

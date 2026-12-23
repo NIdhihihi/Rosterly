@@ -3,7 +3,7 @@
 > Work one task at a time: Understand → Plan → Implement → Test → Review → Commit → Update docs.
 > Tags: **[M]** must, **[S]** should, **[C]** could (see `docs/PRD.md`).
 > Requirement ids refer to the PRD; test ids to `docs/TEST_PLAN.md`. Done = `RULES.md` section 13.
-> TASK-071 is complete. Next unchecked task: **TASK-072** (Phase 7 — quality).
+> TASK-072 is complete. Next unchecked task: **TASK-073** (Phase 7 — quality).
 
 ## Schedule (historical plan from the Wed 16 Dec 2026 start; Phases 0–3 are done)
 
@@ -80,7 +80,7 @@ If a day's "must be true" slips, apply the cut order in `PRD.md` section 5 and r
 ## Phase 7 — Quality
 - [x] **TASK-070 [M]** Complete tests per `docs/TEST_PLAN.md`: TC-01…TC-49 (domain + API) and SEC-01…SEC-10. Audit in `TEST_PLAN.md` section 13; edge fixture, static scans and component TC mapping added. TC-35 deferred to TASK-072; live SEC-01 headers and full built-bundle SEC-02 grep deferred to TASK-071.
 - [x] **TASK-071 [M]** End-to-end flows E2E-01 … E2E-07. Added production-server Playwright setup with guarded test database seed/reset helpers, `tests/e2e/flows.spec.ts` (E2E-01…E2E-07), and live security checks in `tests/e2e/security.spec.ts` (SEC-01 headers, SEC-02 built-bundle token scan, SEC-07 HTML rendering). Also closed UI gaps found by the flows: process-day inspector, month validation/not-found, human-readable conflicts and change lab, conflict CSV link, and accessible coverage links.
-- [ ] **TASK-072 [M]** Accessibility pass and axe check. (TC-35)
+- [x] **TASK-072 [M]** Accessibility pass and axe check. (TC-35) Added `tests/e2e/a11y.spec.ts` with axe on main routes and dialogs, keyboard-only flow, no-colour status and 375 px no-sideways-scroll checks. Fixed cell and coverage-link accessible names (axe `label-content-name-mismatch`), missing filter select labels, missing `h1` on Changes, dialog focus restore, and silent roster refresh after edits so focus stays on the grid cell. Kept native button cells instead of `role="grid"` (DESIGN 9 updated). Manual screen-reader and visual colour checks remain for the owner.
 - [ ] **TASK-073 [M]** Hardcoding scan and a fresh-session review against `docs/DOMAIN_RULES.md`. (TC-36)
 - [ ] **TASK-074 [M]** Security checklist in `docs/SECURITY.md` section 9 in a fresh session. (SEC-01…SEC-10)
 - [ ] **TASK-075 [M]** Dependency audit (`npm audit --omit=dev --audit-level=high`) and automated update PRs.

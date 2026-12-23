@@ -318,47 +318,77 @@ export function ChangesScreen({ month }: { month: string }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 md:p-6">
-      <Card>
-        <CardTitle>Pick a change</CardTitle>
-        {error ? (
-          <Alert tone="error" title="Change not completed">
-            {error}
-          </Alert>
-        ) : null}
-        <div className="mt-3 space-y-3">
-          <Select
-            id="change-type"
-            aria-label="Change type"
-            value={changeType}
-            onChange={(event) => {
-              setChangeType(event.target.value as ChangeType);
-              resetResult();
-            }}
-            options={[
-              { value: 'LEAVE_ADD', label: 'Approved leave' },
-              { value: 'UNAVAILABILITY_ADD', label: 'Unavailability' },
-            ]}
-          />
-          <Select
-            id="change-employee"
-            aria-label="Employee"
-            value={employeeId}
-            onChange={(event) => {
-              setEmployeeId(event.target.value);
-              resetResult();
-            }}
-            options={employees.map((employee) => ({
-              value: employee.id,
-              label: `${employee.fullName} · ${employee.employeeCode}`,
-            }))}
-          />
-          {changeType === 'LEAVE_ADD' ? (
-            <div className="grid grid-cols-2 gap-3">
+    <div className="space-y-4 p-4 md:p-6">
+      <h1 className="text-text text-2xl font-semibold">Changes — {month}</h1>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card>
+          <CardTitle>Pick a change</CardTitle>
+          {error ? (
+            <Alert tone="error" title="Change not completed">
+              {error}
+            </Alert>
+          ) : null}
+          <div className="mt-3 space-y-3">
+            <Select
+              id="change-type"
+              aria-label="Change type"
+              value={changeType}
+              onChange={(event) => {
+                setChangeType(event.target.value as ChangeType);
+                resetResult();
+              }}
+              options={[
+                { value: 'LEAVE_ADD', label: 'Approved leave' },
+                { value: 'UNAVAILABILITY_ADD', label: 'Unavailability' },
+              ]}
+            />
+            <Select
+              id="change-employee"
+              aria-label="Employee"
+              value={employeeId}
+              onChange={(event) => {
+                setEmployeeId(event.target.value);
+                resetResult();
+              }}
+              options={employees.map((employee) => ({
+                value: employee.id,
+                label: `${employee.fullName} · ${employee.employeeCode}`,
+              }))}
+            />
+            {changeType === 'LEAVE_ADD' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-text text-sm">
+                  From
+                  <DateInput
+                    id="change-from"
+                    value={startDate}
+                    min={`${month}-01`}
+                    max={`${month}-31`}
+                    onChange={(event) => {
+                      setStartDate(event.target.value);
+                      resetResult();
+                    }}
+                  />
+                </label>
+                <label className="text-text text-sm">
+                  To
+                  <DateInput
+                    id="change-to"
+                    value={endDate}
+                    min={`${month}-01`}
+                    max={`${month}-31`}
+                    onChange={(event) => {
+                      setEndDate(event.target.value);
+                      resetResult();
+                    }}
+                  />
+                </label>
+              </div>
+            ) : (
               <label className="text-text text-sm">
-                From
+                Date
                 <DateInput
-                  id="change-from"
+                  id="change-date"
                   value={startDate}
                   min={`${month}-01`}
                   max={`${month}-31`}
@@ -368,78 +398,51 @@ export function ChangesScreen({ month }: { month: string }) {
                   }}
                 />
               </label>
-              <label className="text-text text-sm">
-                To
-                <DateInput
-                  id="change-to"
-                  value={endDate}
-                  min={`${month}-01`}
-                  max={`${month}-31`}
-                  onChange={(event) => {
-                    setEndDate(event.target.value);
-                    resetResult();
-                  }}
-                />
-              </label>
-            </div>
-          ) : (
-            <label className="text-text text-sm">
-              Date
-              <DateInput
-                id="change-date"
-                value={startDate}
-                min={`${month}-01`}
-                max={`${month}-31`}
-                onChange={(event) => {
-                  setStartDate(event.target.value);
-                  resetResult();
-                }}
-              />
-            </label>
-          )}
-          <Button onClick={preview}>Preview</Button>
-        </div>
-      </Card>
+            )}
+            <Button onClick={preview}>Preview</Button>
+          </div>
+        </Card>
 
-      <Card>
-        <CardTitle>Impact preview</CardTitle>
-        {saved ? (
-          <div className="mt-3">
-            <Alert
-              tone="success"
-              title={saved.kind === 'leave' ? 'Leave saved' : 'Unavailability saved'}
-            >
-              <span>The roster is now DRAFT.</span>{' '}
-              <Link href={`/rosters/${month}/conflicts`} className="underline underline-offset-2">
-                View conflicts
-              </Link>
-            </Alert>
-            {saved.report ? (
+        <Card>
+          <CardTitle>Impact preview</CardTitle>
+          {saved ? (
+            <div className="mt-3">
+              <Alert
+                tone="success"
+                title={saved.kind === 'leave' ? 'Leave saved' : 'Unavailability saved'}
+              >
+                <span>The roster is now DRAFT.</span>{' '}
+                <Link href={`/rosters/${month}/conflicts`} className="underline underline-offset-2">
+                  View conflicts
+                </Link>
+              </Alert>
+              {saved.report ? (
+                <ImpactView
+                  report={saved.report}
+                  processes={processes}
+                  employees={employees}
+                  brands={brands}
+                />
+              ) : null}
+            </div>
+          ) : !previewed || !impact ? (
+            <p className="text-muted mt-3 text-sm">Preview a change before saving.</p>
+          ) : (
+            <div className="mt-3">
+              <p className="text-muted text-sm">Preview ready</p>
               <ImpactView
-                report={saved.report}
+                report={impact}
                 processes={processes}
                 employees={employees}
                 brands={brands}
               />
-            ) : null}
-          </div>
-        ) : !previewed || !impact ? (
-          <p className="text-muted mt-3 text-sm">Preview a change before saving.</p>
-        ) : (
-          <div className="mt-3">
-            <p className="text-muted text-sm">Preview ready</p>
-            <ImpactView
-              report={impact}
-              processes={processes}
-              employees={employees}
-              brands={brands}
-            />
-            <Button className="mt-3" onClick={save} loading={saving} disabled={!previewed}>
-              {changeType === 'LEAVE_ADD' ? 'Save approved leave' : 'Save unavailability'}
-            </Button>
-          </div>
-        )}
-      </Card>
+              <Button className="mt-3" onClick={save} loading={saving} disabled={!previewed}>
+                {changeType === 'LEAVE_ADD' ? 'Save approved leave' : 'Save unavailability'}
+              </Button>
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

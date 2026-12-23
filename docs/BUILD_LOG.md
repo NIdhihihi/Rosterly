@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-23 — TASK-072 accessibility pass and axe check
+
+**Done**
+- Added `@axe-core/playwright` and `tests/e2e/a11y.spec.ts` (TC-35): axe (WCAG 2.1 AA tags, zero serious/critical) on every main route and in the generate dialog, result dialog, day inspector, history drawer and change-lab preview; a keyboard-only flow (skip link, generate, open cell, edit, close with Esc, focus trap, publish, apply suggestion); status-without-colour check with grayscale filter; 375 px no page-level horizontal scroll check.
+- Fixed from the axe run: roster cell accessible names now include the visible short code (as a separate word; axe strips parentheticals), coverage links include `showing have/need`, the four filter selects have accessible names, and the Changes page has an `h1`.
+- Fixed the keyboard flow: dialog effect captures focus and restores it synchronously, does not steal focus on re-render, and manual edits refresh data silently so the grid does not unmount and lose focus.
+- Kept native `<button>` cells (no `role="grid"` roving tabindex) per owner decision; `docs/DESIGN.md` section 9 updated. Updated cell name rule in DESIGN section 9 and unit test expectation.
+- Updated `TASKS.md`, `AGENTS.md` and `TEST_PLAN.md` TC-35 mapping.
+
+**Checks**
+- `npm run typecheck` passed.
+- `npm run build` passed.
+- `npm run test:unit`: 33 files, 155 tests passed (re-run after labels; component tests re-run after Changes `h1` and overlay change).
+- `npm run lint` passed with 0 errors (fixed a ref-write-during-render lint error in `overlay.tsx`).
+- `npm run test:unit` passed: 33 files, 155 tests.
+- `npx playwright test` on all specs (a11y, flows E2E-01…E2E-07, security, browser smoke, API persistence): 18 tests passed.
+- Full integration suite was not re-run; no API, service, repository or schema code changed.
+
+**Not checked**
+- Screen-reader output and the visual grayscale check were not reviewed by a human. The owner should do those in the TASK-080 manual QA.
+
+**Next unchecked task:** TASK-073 — hardcoding scan and fresh-session review.
+
 ## 2026-12-21 — TASK-071 end-to-end flows and live security checks
 
 **Done**
